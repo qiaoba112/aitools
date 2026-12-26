@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定时触发器 · Cron 与各平台定时写法</title>
+<style>
+  :root{--bg:#f1f4f9;--card:#fff;--ink:#131b2e;--sub:#6a7388;--muted:#97a1b6;--line:#dfe5f0;--brand:#2251d1;--soft:#e7efff;--code:#0d1424;--codeink:#e8effb;--amber:#b45309;--amberbg:#fff8e8;--amberline:#f0d3a0;--mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;padding:32px 18px 76px;min-height:100vh;color:var(--ink);font:14.5px/1.66 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;background:radial-gradient(900px 380px at 100% -8%,rgba(34,81,209,.10),transparent 60%),radial-gradient(700px 320px at -5% 0%,rgba(15,118,110,.07),transparent 55%),var(--bg);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1160px;margin:0 auto}
+  header .kicker{font-size:11.5px;letter-spacing:2.2px;color:var(--brand);display:flex;align-items:center;gap:7px;font-weight:600}
+  header .kicker i{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--soft)}
+  h1{font-size:30px;line-height:1.25;margin:9px 0 7px;font-weight:750;letter-spacing:.3px}
+  header p{margin:0;color:var(--sub);font-size:13.5px;max-width:780px}
+  .hero{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 18px 40px -30px rgba(21,56,150,.5)}
+  .eyebrow{font-size:11.5px;letter-spacing:1.6px;color:var(--muted);font-weight:650;margin-bottom:9px}
+  .presets{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;line-height:1.45;cursor:pointer;transition:.15s;white-space:nowrap}
+  .chip:hover{border-color:#b9c8ef;color:var(--ink)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 14px -8px rgba(34,81,209,.8)}
+  .custom{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:12.5px;color:var(--sub)}
+  .seg{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+  .seg:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(34,81,209,.12)}
+  .seg input{width:78px;border:0;outline:0;padding:7px 6px 7px 11px;font:inherit;font-size:14px;font-weight:650;color:var(--ink);text-align:center;-webkit-appearance:textfield;background:transparent}
+  .seg input::-webkit-outer-spin-button,.seg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .seg select{border:0;border-left:1px solid var(--line);outline:0;padding:7px 24px 7px 11px;background:#fff;color:var(--ink);font:inherit;font-size:13px;-webkit-appearance:none;appearance:none;cursor:pointer}
+  .hero-r{text-align:right;padding-left:28px;border-left:1px dashed var(--line);min-width:210px}
+  .hero-r .big{font-size:34px;font-weight:750;line-height:1.15;letter-spacing:-.6px;white-space:nowrap}
+  .hero-r .big em{font-style:normal;color:var(--brand)}
+  .hero-r .small{font-size:12.3px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cp{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px 22px 18px;box-shadow:0 18px 40px -32px rgba(21,56,150,.45)}
+  .cp-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cp-title{font-size:13px;font-weight:750}
+  .cp-tag{font-size:11.5px;color:var(--muted);margin-left:8px}
+  .cp-code{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--code);border-radius:11px;padding:7px 8px 7px 14px}
+  .cp-code code{font:650 15px/1.4 var(--mono);color:#eef4ff;letter-spacing:.3px;white-space:nowrap}
+  .fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+  .fld{--fc:#2563eb;--fb:#eef4ff;background:var(--fb);border-radius:11px;padding:9px 12px 8px;min-width:0}
+  .fld:nth-child(2){--fc:#0f766e;--fb:#e8f6f3}
+  .fld:nth-child(3){--fc:#b45309;--fb:#fdf4e4}
+  .fld:nth-child(4){--fc:#7c3aed;--fb:#f2ecff}
+  .fld:nth-child(5){--fc:#be185d;--fb:#fdecf3}
+  .fld b{display:block;font:700 17px/1.35 var(--mono);color:var(--fc);word-break:break-all}
+  .fld span{display:block;font-size:11.5px;color:var(--sub);margin-top:1px}
+  .cp-note{font-size:12.3px;color:var(--sub);line-height:1.65;margin:11px 0 0}
+  .cp-note.warn{color:var(--amber)}
+  .copy{flex:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);color:#c9d7f0;font:inherit;font-size:11.5px;line-height:1;border-radius:7px;padding:6px 9px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .copy:hover{background:rgba(255,255,255,.18);color:#fff}
+  .copy.done{background:#16a34a;border-color:#16a34a;color:#fff}
+  .listhead{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:26px 3px 12px}
+  .listhead h2{font-size:16px;font-weight:750;margin:0}
+  .listhead span{font-size:12px;color:var(--muted)}
+  .grp{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 20px;box-shadow:0 1px 2px rgba(19,27,46,.03)}
+  .grp-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px 0 13px;border-bottom:1px solid var(--line)}
+  .gnum{font:700 10.5px/1 var(--mono);color:var(--brand);background:var(--soft);border-radius:6px;padding:5px 6px}
+  .grp-h h2{font-size:14.5px;margin:0;font-weight:750}
+  .gsub{font-size:12px;color:var(--muted)}
+  .row{display:grid;grid-template-columns:186px minmax(0,1fr) 262px;gap:16px;align-items:start;padding:14px 0;border-top:1px dashed var(--line)}
+  .row:first-of-type{border-top:none}
+  .who .nm{font-size:13.8px;font-weight:650;line-height:1.45}
+  .who .pl{font-size:11.8px;color:var(--muted);line-height:1.5;margin-top:3px}
+  .fmt{min-width:0}
+  .code{position:relative;background:var(--code);border-radius:11px;padding:9px 68px 9px 13px;overflow:hidden}
+  .code pre{margin:0;font:12.5px/1.66 var(--mono);color:var(--codeink);white-space:pre-wrap;word-break:break-word}
+  .code .copy{position:absolute;right:8px;top:8px}
+  .na{font-size:12.5px;color:var(--amber);background:var(--amberbg);border:1px dashed var(--amberline);border-radius:10px;padding:9px 12px;line-height:1.6}
+  .warn{font-size:12px;color:var(--amber);line-height:1.62;margin-top:7px;padding-left:2px}
+  .warn::before{content:"注意 · ";font-weight:700}
+  .note{font-size:12.3px;color:var(--sub);line-height:1.68;padding-top:2px}
+  .ref{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px 20px 18px}
+  .ref h2{font-size:14.5px;margin:0;font-weight:750}
+  .refgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:8px;margin-top:12px}
+  .ritem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe;padding:8px 10px;min-width:0}
+  .ritem code{flex:none;font:700 12.5px/1 var(--mono);color:var(--brand);background:var(--soft);border-radius:5px;padding:5px 7px}
+  .ritem b{display:block;font-size:12.6px;font-weight:650;line-height:1.4}
+  .ritem span{display:block;font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+  .refnote{font-size:12px;color:var(--sub);line-height:1.75;margin:13px 0 0;padding-top:11px;border-top:1px dashed var(--line)}
+  .refnote code{font:11.5px var(--mono);background:#eef2f9;border-radius:4px;padding:1px 5px;color:#51607e}
+  footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11.8px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#131b2e;color:#fff;font-size:13px;padding:9px 18px;border-radius:999px;transition:.2s;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:980px){
+    .row{grid-template-columns:170px minmax(0,1fr);gap:10px 14px}
+    .row .note{grid-column:1/-1;padding-top:0}
+  }
+  @media (max-width:660px){
+    body{padding:26px 13px 58px}
+    h1{font-size:25px}
+    .hero{grid-template-columns:1fr;gap:15px;padding:16px}
+    .hero-r{text-align:left;padding-left:0;border-left:0;padding-top:13px;border-top:1px dashed var(--line);display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;min-width:0}
+    .hero-r .big{font-size:28px}
+    .hero-r .small{margin-top:0}
+    .cp{padding:15px 15px 16px}
+    .cp-code{margin-left:0;width:100%;justify-content:space-between}
+    .fields{gap:5px}
+    .fld{padding:8px 7px}
+    .fld b{font-size:14px}
+    .grp{padding:0 15px}
+    .row{grid-template-columns:1fr;gap:8px;padding:13px 0}
+    .row .note{padding-top:0}
+    .code{padding:9px 66px 9px 11px}
+    .ref{padding:15px 15px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker"><i></i>SCHEDULER / TRIGGER SYNTAX</div>
+    <h1>定时触发器</h1>
+    <p>选一个执行间隔，横向列出 Cron、systemd timer、Windows 任务计划、launchd、Kubernetes CronJob、GitHub Actions、Cloudflare Workers、Docker 以及各语言里的定时写法。点代码块右上角即可复制。</p>
+  </header>
+  <section class="hero">
+    <div class="hero-l">
+      <div class="eyebrow">执行间隔</div>
+      <div class="presets" id="presets"></div>
+      <div class="custom">
+        <span>自定义</span>
+        <div class="seg">
+          <input id="num" type="number" inputmode="numeric" min="1" max="99999" step="1" value="10" aria-label="间隔数值">
+          <select id="unit" aria-label="间隔单位">
+            <option value="s">秒</option>
+            <option value="m" selected>分钟</option>
+            <option value="h">小时</option>
+            <option value="d">天</option>
+          </select>
+        </div>
+        <span>秒 / 分钟 / 小时 / 天</span>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="big" id="bigLabel">每 <em>10</em> 分钟</div>
+      <div class="small" id="bigSub">= 600 秒 · 600,000 毫秒</div>
+    </div>
+  </section>
+  <section class="cp">
+    <div class="cp-h">
+      <div><span class="cp-title">标准 Cron</span><span class="cp-tag">5 段 · 分 时 日 月 周</span></div>
+      <div class="cp-code"><code id="cpCode">*/10 * * * *</code><button class="copy" id="cpCopy" type="button">复制</button></div>
+    </div>
+    <div class="fields" id="fields"></div>
+    <p class="cp-note" id="cpNote"></p>
+  </section>
+  <div class="listhead">
+    <h2>各类定时触发器写法</h2>
+    <span id="listSub"></span>
+  </div>
+  <div id="list"></div>
+  <section class="ref">
+    <h2>Cron 表达式符号速查</h2>
+    <div class="refgrid">
+      <div class="ritem"><code>*</code><div><b>任意值</b><span>该字段每个单位都触发</span></div></div>
+      <div class="ritem"><code>*/n</code><div><b>每隔 n 个单位</b><span>从 0 起算，如 */10 分 = 0,10,20…50</span></div></div>
+      <div class="ritem"><code>a-b</code><div><b>范围</b><span>如 1-5 表示 1 到 5</span></div></div>
+      <div class="ritem"><code>a,b</code><div><b>枚举多个值</b><span>如 1,15 表示 1 号和 15 号</span></div></div>
+      <div class="ritem"><code>a-b/n</code><div><b>范围内步进</b><span>如 0-30/10 表示 0,10,20,30</span></div></div>
+      <div class="ritem"><code>?</code><div><b>不指定</b><span>仅 Quartz / Spring 的日或周字段</span></div></div>
+      <div class="ritem"><code>L</code><div><b>最后一个</b><span>Quartz：月末 L、最后一个周五 6L</span></div></div>
+      <div class="ritem"><code>W</code><div><b>最近的工作日</b><span>Quartz：15W = 15 号最近工作日</span></div></div>
+      <div class="ritem"><code>#</code><div><b>第几个周几</b><span>Quartz：6#3 = 第 3 个周五</span></div></div>
+    </div>
+    <p class="refnote">
+      字段顺序：<code>5 段 = 分 时 日 月 周</code>，<code>6 段 = 秒 分 时 日 月 周</code>，<code>7 段 = 秒 分 时 日 月 周 年</code>。
+      Linux cron 周字段 0 和 7 都是周日；Quartz 周字段 1 是周日。<br>
+      时区：Cloudflare Workers、GitHub Actions 的 cron 固定按 UTC 执行（北京时间 = UTC+8）；Linux cron / K8s CronJob 取服务器或集群时区（K8s 可设 timeZone）。
+    </p>
+  </section>
+  <footer>
+    <span>单文件离线工具 · 所有换算都在本机浏览器完成</span>
+    <span>格式以各平台当前文档为准，复制后按实际账号时区核对</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var UNAME = {s:'秒', m:'分钟', h:'小时', d:'天'};
+  var FACTOR = {s:1, m:60, h:3600, d:86400};
+  var PRESETS = [
+    {n:30,u:'s'}, {n:1,u:'m'}, {n:5,u:'m'}, {n:10,u:'m'}, {n:15,u:'m'}, {n:30,u:'m'},
+    {n:1,u:'h'}, {n:2,u:'h'}, {n:6,u:'h'}, {n:12,u:'h'}, {n:1,u:'d'}, {n:7,u:'d'}
+  ];
+
+  /* 统一返回：{code, warn?, note?} 或 {none:'原因'} */
+
+  function cron5(sec){
+    if (sec < 60) return {none:'标准 5 段 cron 最小粒度是 1 分钟，不支持秒级'};
+    if (sec % 60 !== 0) return {none:'不是整分钟，5 段 cron 无法表示'};
+    var m = sec / 60;
+    if (m < 60) {
+      if (m === 1) return {code:'* * * * *'};
+      return {code:'*/' + m + ' * * * *', warn:(60 % m ? '60 不能被 ' + m + ' 整除：每到整点分钟位重置，跨点那次间隔会变短' : '')};
+    }
+    if (m % 60 !== 0) return {none:'不是整小时（' + m + ' 分钟），5 段 cron 无法表示跨小时的等间隔'};
+    var h = m / 60;
+    if (h < 24) {
+      if (h === 1) return {code:'0 * * * *'};
+      return {code:'0 */' + h + ' * * *', warn:(24 % h ? '24 不能被 ' + h + ' 整除：跨天那次间隔会变短' : '')};
+    }
+    if (h % 24 !== 0) return {none:'不是整天数，5 段 cron 无法表示'};
+    var d = h / 24;
+    if (d === 1) return {code:'0 0 * * *'};
+    if (d === 7) return {code:'0 0 * * 0', note:'即每周日 00:00（周字段 0 和 7 都是周日）'};
+    return {code:'0 0 */' + d + ' * *', warn:'按「每月几号」步进，跨月边界不严格等间隔，长期运行建议改用按周'};
+  }
+
+  function cron6(sec){
+    if (sec < 60) {
+      if (sec === 1) return {code:'* * * * * ?'};
+      return {code:'*/' + sec + ' * * * * ?', warn:(60 % sec ? '60 不能被 ' + sec + ' 整除：跨分钟时秒位从 0 重计，间隔会变短' : '')};
+    }
+    if (sec % 60 !== 0) return {none:'不是整分钟：秒字段和分钟字段分开计数，无法表示 1 分 30 秒这类跨字段等间隔'};
+    var m = sec / 60;
+    if (m < 60) {
+      if (m === 1) return {code:'0 * * * * ?'};
+      return {code:'0 0/' + m + ' * * * ?', warn:(60 % m ? '60 不能被 ' + m + ' 整除：跨小时那次间隔会变短' : '')};
+    }
+    if (m % 60 !== 0) return {none:'不是整小时（' + m + ' 分钟），Quartz 的分钟字段无法表示'};
+    var h = m / 60;
+    if (h < 24) {
+      if (h === 1) return {code:'0 0 * * * ?'};
+      return {code:'0 0 0/' + h + ' * * ?', warn:(24 % h ? '24 不能被 ' + h + ' 整除：跨天那次间隔会变短' : '')};
+    }
+    if (h % 24 !== 0) return {none:'不是整天数，Quartz 无法表示'};
+    var d = h / 24;
+    if (d === 1) return {code:'0 0 0 * * ?'};
+    if (d === 7) return {code:'0 0 0 ? * 1', note:'周字段 1 = 周日，即每周日 00:00'};
+    return {code:'0 0 0 1/' + d + ' * ?', warn:'按「每月几号」步进，跨月边界不严格等间隔'};
+  }
+
+  function cron7(sec){
+    var r = cron6(sec);
+    if (r.none) return r;
+    return {code:r.code + ' *', warn:r.warn || '', note:r.note || ''};
+  }
+  function sysDur(sec){
+    if (sec % 86400 === 0) return (sec / 86400) + 'd';
+    if (sec % 3600 === 0) return (sec / 3600) + 'h';
+    if (sec % 60 === 0) return (sec / 60) + 'min';
+    return sec + 's';
+  }
+
+  function g_systemd(sec){
+    var active = 'OnUnitActiveSec=' + sysDur(sec);
+    if (sec < 60) {
+      if (60 % sec === 0) return {code:'OnCalendar=*:*:0/' + sec, note:'也可写 ' + active};
+      return {code:active, note:'不能整除 60 秒，按上次触发时刻计时更准'};
+    }
+    if (sec % 60 !== 0) return {code:active, note:'按上次触发时刻计时'};
+    var m = sec / 60;
+    if (m < 60) {
+      return {code:'OnCalendar=*:0/' + m, warn:(60 % m ? '系统按整点重置分钟位，跨整点那次间隔会变短' : ''), note:'也可写 ' + active};
+    }
+    if (m % 60 !== 0) return {code:active, note:'按上次触发时刻计时'};
+    var h = m / 60;
+    if (h < 24) {
+      return {code:'OnCalendar=' + (h === 1 ? '*:00' : '0/' + h + ':00'), warn:(h > 1 && 24 % h ? '跨天那次间隔会变短' : ''), note:'也可写 ' + active};
+    }
+    if (h % 24 === 0) {
+      var d = h / 24;
+      if (d === 1) return {code:'OnCalendar=*-*-* 00:00:00', note:'即 daily；也可写 ' + active};
+      return {code:active, warn:'每隔多天没有严格的日历式写法，用「上次触发后计时」更准'};
+    }
+    return {code:active, note:'按上次触发时刻计时'};
+  }
+
+  function g_windows(sec){
+    if (sec < 60) return {none:'schtasks 最小粒度 1 分钟，不支持秒级'};
+    if (sec % 60 !== 0) return {none:'schtasks 只支持整分钟间隔'};
+    var m = sec / 60;
+    var base = 'schtasks /create /tn "MyTask" /tr "C:\\app\\run.bat" ';
+    if (m < 60) return {code:base + '/sc MINUTE' + (m === 1 ? '' : ' /mo ' + m)};
+    if (m % 60 === 0) {
+      var h = m / 60;
+      if (h < 24) return {code:base + '/sc HOURLY' + (h === 1 ? '' : ' /mo ' + h)};
+      if (h % 24 === 0) {
+        var d = h / 24;
+        if (d % 7 === 0) {
+          var w = d / 7;
+          return {code:base + '/sc WEEKLY' + (w === 1 ? '' : ' /mo ' + w) + ' /d SUN /st 00:00'};
+        }
+        return {code:base + '/sc DAILY' + (d === 1 ? '' : ' /mo ' + d) + ' /st 00:00'};
+      }
+    }
+    return {none:'schtasks 的 /sc 只能按整分 / 整时 / 整天，' + m + ' 分钟不能直接填'};
+  }
+  function g_launchd(sec){
+    return {code:'<key>StartInterval</key>\n<integer>' + sec + '</integer>', note:'写在 LaunchAgents / LaunchDaemons 的 plist 里，数值单位是秒（' + sec + '）'};
+  }
+
+  function g_k8s(sec){
+    var r = cron5(sec);
+    if (r.none) return {none:r.none + '（K8s CronJob 用 5 段 cron）'};
+    return {code:'schedule: "' + r.code + '"', warn:r.warn || '', note:r.note || ''};
+  }
+
+  function g_gha(sec){
+    var r = cron5(sec);
+    if (r.none) return {none:r.none + '（GitHub Actions 用 5 段 cron）'};
+    var w = r.warn || '';
+    if (sec < 300) w = (w ? w + '；' : '') + 'GitHub Actions 官方建议最短 5 分钟，过短会被降频或跳过';
+    return {code:"on:\n  schedule:\n    - cron: '" + r.code + "'", warn:w, note:r.note || ''};
+  }
+
+  function g_cf(sec){
+    var r = cron5(sec);
+    if (r.none) return {none:r.none + '（Workers Cron 用 5 段 cron）'};
+    return {code:'"crons": ["' + r.code + '"]', warn:r.warn || '', note:r.note || ''};
+  }
+
+  function g_docker(sec){
+    var v;
+    if (sec % 3600 === 0) v = (sec / 3600) + 'h';
+    else if (sec % 60 === 0) v = (sec / 60) + 'm';
+    else v = sec + 's';
+    return {code:'--health-interval=' + v, note:'compose 里写 interval: ' + v + '；单位支持 s/m/h，不支持 d（1 天写成 24h）'};
+  }
+  function g_js(sec){
+    return {code:'setInterval(fn, ' + (sec * 1000) + ');', note:'单位毫秒；Node 中超过 2147483647 ms（约 24.8 天）会溢出成 1 ms，更长间隔用 setTimeout 链'};
+  }
+
+  function split4(sec){
+    if (sec % 604800 === 0) return {n:sec / 604800, u:'weeks'};
+    if (sec % 86400 === 0) return {n:sec / 86400, u:'days'};
+    if (sec % 3600 === 0) return {n:sec / 3600, u:'hours'};
+    if (sec % 60 === 0) return {n:sec / 60, u:'minutes'};
+    return {n:sec, u:'seconds'};
+  }
+
+  function g_py_schedule(sec){
+    var p = split4(sec);
+    return {code:'schedule.every(' + p.n + ').' + p.u + '.do(job)', note:'需要在 while True 循环里调用 schedule.run_pending() 并 sleep；.seconds / .minutes / .hours / .days 可组合'};
+  }
+
+  function g_apscheduler(sec){
+    var p = split4(sec);
+    return {code:"scheduler.add_job(job, 'interval', " + p.u + '=' + p.n + ')', note:'Flask / FastAPI 常用；也可写 IntervalTrigger(' + p.u + '=' + p.n + ')，不要求整点对齐'};
+  }
+
+  function g_java(sec){
+    var n, tu;
+    if (sec % 86400 === 0) { n = sec / 86400; tu = 'DAYS'; }
+    else if (sec % 3600 === 0) { n = sec / 3600; tu = 'HOURS'; }
+    else if (sec % 60 === 0) { n = sec / 60; tu = 'MINUTES'; }
+    else { n = sec; tu = 'SECONDS'; }
+    return {code:'exec.scheduleAtFixedRate(task, 0, ' + n + ', TimeUnit.' + tu + ');', note:'第 2 个参数是首次延迟；fixedRate 按上次开始时间、scheduleWithFixedDelay 按上次结束时间计'};
+  }
+
+  function g_spring(sec){
+    var c6 = cron6(sec);
+    var nt = 'fixedRate 单位毫秒，从上次开始时间算';
+    nt += c6.none ? '；也可写 cron 表达式（6 段，秒在最前）' : '；也可写 @Scheduled(cron = "' + c6.code + '")';
+    return {code:'@Scheduled(fixedRate = ' + (sec * 1000) + ')', note:nt};
+  }
+function g_go(sec){
+  var d;
+  if (sec % 3600 === 0) d = (sec / 3600) + ' * time.Hour';
+  else if (sec % 60 === 0) d = (sec / 60) + ' * time.Minute';
+  else d = sec + ' * time.Second';
+  return {code:'ticker := time.NewTicker(' + d + ')', note:'Go 没有天单位，整天写 24 * time.Hour；退出时 ticker.Stop()'};
+}
+function g_csharp(sec){
+  var v;
+  if (sec % 86400 === 0) v = 'FromDays(' + (sec / 86400) + ')';
+  else if (sec % 3600 === 0) v = 'FromHours(' + (sec / 3600) + ')';
+  else if (sec % 60 === 0) v = 'FromMinutes(' + (sec / 60) + ')';
+  else v = 'FromSeconds(' + sec + ')';
+  return {code:'var timer = new PeriodicTimer(TimeSpan.' + v + ');', note:'.NET 6+；用 await timer.WaitForNextTickAsync() 循环等待'};
+}
+function g_bash(sec){
+  return {code:'while true; do\n  your_command\n  sleep ' + sec + '\ndone', note:'sleep 单位秒；只适合容器或前台常驻，进程崩溃后不会自动重启'};
+}
+function g_mysql(sec){
+  var n, u;
+  if (sec % 604800 === 0) { n = sec / 604800; u = 'WEEK'; }
+  else if (sec % 86400 === 0) { n = sec / 86400; u = 'DAY'; }
+  else if (sec % 3600 === 0) { n = sec / 3600; u = 'HOUR'; }
+  else if (sec % 60 === 0) { n = sec / 60; u = 'MINUTE'; }
+  else { n = sec; u = 'SECOND'; }
+  return {code:'CREATE EVENT ev ON SCHEDULE EVERY ' + n + ' ' + u + ' DO CALL my_proc();', note:'需先 SET GLOBAL event_scheduler = ON；按 MySQL 服务器时区执行'};
+}
+function g_pgcron(sec){
+  var r = cron5(sec);
+  if (r.none) return {none:r.none + '（pg_cron 用 5 段 cron）'};
+  return {code:"SELECT cron.schedule('my-job', '" + r.code + "', $$CALL my_proc();$$);", warn:r.warn || '', note:r.note || ''};
+}
+  var GROUPS = [
+    {id:'cron', no:'01', title:'Cron 表达式', sub:'纯文本表达式，直接粘进配置'},
+    {id:'os', no:'02', title:'系统计划任务', sub:'Linux systemd · Windows · macOS launchd'},
+    {id:'cloud', no:'03', title:'容器 · 云 · CI', sub:'Kubernetes · GitHub Actions · Cloudflare · Docker'},
+    {id:'code', no:'04', title:'代码里的定时触发器', sub:'JS · Python · Java · Go · C# · Shell · SQL'}
+  ];
+  var ENTRIES = [];
+  ENTRIES.push(
+    {g:'cron', name:'标准 Cron', plat:'Linux crontab · 通用 5 段', gen:cron5, note:'crontab -e 或 /etc/cron.d 都能写；建议把输出重定向到日志文件，方便排查。'},
+    {g:'cron', name:'Quartz Cron（6 段）', plat:'Java Quartz · Spring @Scheduled', gen:cron6, note:'字段：秒 分 时 日 月 周；日 / 周其中一个写 ?。'},
+    {g:'cron', name:'Quartz Cron（7 段）', plat:'Quartz Scheduler · 带年', gen:cron7, note:'在 6 段后追加「年」，* 表示每年。'}
+  );
+  ENTRIES.push(
+    {g:'os', name:'systemd timer', plat:'Linux · [Timer] OnCalendar', gen:g_systemd, note:'写在 .timer 的 [Timer] 段；加 Persistent=true 可补跑停机期间错过的任务。'},
+    {g:'os', name:'Windows 任务计划', plat:'schtasks 命令行', gen:g_windows, note:'/tn 任务名，/tr 要执行的程序，/st 开始时间；可在「任务计划程序」里查看。'},
+    {g:'os', name:'macOS launchd', plat:'LaunchAgents / LaunchDaemons plist', gen:g_launchd, note:'固定间隔用 StartInterval；日历式用 StartCalendarInterval（时 / 分 / 周几）。'}
+  );
+  ENTRIES.push(
+    {g:'cloud', name:'Kubernetes CronJob', plat:'CronJob.spec.schedule', gen:g_k8s, note:'默认 UTC，需要北京时间可加 timeZone: Asia/Shanghai（K8s 1.27+）。'},
+    {g:'cloud', name:'GitHub Actions', plat:'.github/workflows/*.yml', gen:g_gha, note:'写在 on.schedule.cron，必须用 UTC；高负载时可能延迟几分钟。'},
+    {g:'cloud', name:'Cloudflare Workers', plat:'Cron Triggers · wrangler.jsonc', gen:g_cf, note:'写在 triggers.crons 数组；按 UTC 触发。'},
+    {g:'cloud', name:'Docker 健康检查', plat:'HEALTHCHECK · docker run', gen:g_docker, note:'Compose 里写 healthcheck.interval；连续失败达 retries 次会标记 unhealthy。'}
+  );
+  ENTRIES.push(
+    {g:'code', name:'JavaScript setInterval', plat:'浏览器 · Node.js', gen:g_js, note:'setInterval 会漂移；需要严格对齐或防重入时改成 setTimeout 递归。'},
+    {g:'code', name:'Python schedule', plat:'schedule 库', gen:g_py_schedule, note:'单进程轻量库；多任务或需要持久化时用 APScheduler / Celery。'},
+    {g:'code', name:'Python APScheduler', plat:'APScheduler · IntervalTrigger', gen:g_apscheduler, note:'支持 cron / interval / date 三种触发器；可挂在 FastAPI lifespan 或后台线程。'},
+    {g:'code', name:'Java ScheduledExecutorService', plat:'JDK 定时线程池', gen:g_java, note:'exec 是 ScheduledExecutorService；任务抛异常会停止后续执行，记得 try/catch。'},
+    {g:'code', name:'Spring @Scheduled', plat:'Spring Boot 定时任务', gen:g_spring, note:'需 @EnableScheduling；默认单线程调度，多任务并行要配 ThreadPoolTaskScheduler。'}
+  );
+  ENTRIES.push(
+    {g:'code', name:'Go time.NewTicker', plat:'Go 标准库', gen:g_go, note:'放在独立 goroutine 里循环；ticker 表示两次 tick 的间隔，不保证精确。'},
+    {g:'code', name:'C# PeriodicTimer', plat:'.NET 6+', gen:g_csharp, note:'在 async 循环里 await；要取消时传入 CancellationToken。'},
+    {g:'code', name:'Bash sleep 循环', plat:'Shell 脚本', gen:g_bash, note:'简单容器常驻可用；宿主机上交给 cron / systemd，才能自动拉起与看日志。'},
+    {g:'code', name:'MySQL 事件', plat:'CREATE EVENT', gen:g_mysql, note:'数据库内定时执行 SQL；加 ON COMPLETION PRESERVE 可在定义后保留事件。'},
+    {g:'code', name:'PostgreSQL pg_cron', plat:'pg_cron 扩展', gen:g_pgcron, note:'在数据库内按 cron 执行 SQL；需要超级用户安装扩展并配置 shared_preload_libraries。'}
+  );
+  var listEl = $('list');
+  var presetsEl = $('presets');
+  var numEl = $('num');
+  var unitEl = $('unit');
+  var toastTimer = null;
+  var currentCodes = [];
+  var FIELD_LABELS = ['分', '时', '日', '月', '周'];
+
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function comma(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function readSec(){
+    var n = Math.floor(Number(numEl.value));
+    if (!(n >= 1)) n = 1;
+    var u = unitEl.value;
+    if (!FACTOR[u]) u = 'm';
+    return {n:n, u:u, sec:n * FACTOR[u]};
+  }
+  function render(){
+    var v = readSec();
+    var sec = v.sec;
+    $('bigLabel').innerHTML = '每 <em>' + v.n + '</em> ' + UNAME[v.u];
+    $('bigSub').textContent = '= ' + comma(sec) + ' 秒 · ' + comma(sec * 1000) + ' 毫秒';
+    var chips = presetsEl.children;
+    for (var i = 0; i < chips.length; i++){
+      chips[i].classList.toggle('on', Number(chips[i].getAttribute('data-sec')) === sec);
+    }
+
+    var c5 = cron5(sec);
+    var cpCode = $('cpCode'), cpCopy = $('cpCopy'), fields = $('fields'), cpNote = $('cpNote');
+    if (c5.none){
+      cpCode.textContent = '不支持';
+      cpCopy.style.display = 'none';
+      cpCopy.removeAttribute('data-code');
+      fields.innerHTML = FIELD_LABELS.map(function(l){ return '<div class="fld"><b>—</b><span>' + l + '</span></div>'; }).join('');
+      cpNote.textContent = '标准 5 段 Cron：' + c5.none + '。可改用 6 段 Quartz 或程序内定时触发器。';
+      cpNote.className = 'cp-note warn';
+    } else {
+      cpCode.textContent = c5.code;
+      cpCopy.style.display = '';
+      cpCopy.setAttribute('data-code', c5.code);
+      var parts = c5.code.split(' ');
+      fields.innerHTML = FIELD_LABELS.map(function(l, i){ return '<div class="fld"><b>' + esc(parts[i]) + '</b><span>' + l + '</span></div>'; }).join('');
+      var nt = '从左到右：分 · 时 · 日 · 月 · 周。* 表示任意，*/N 表示从 0 起每隔 N 个单位。';
+      if (c5.note) nt += ' ' + c5.note + '。';
+      if (c5.warn) nt += ' 注意：' + c5.warn + '。';
+      cpNote.textContent = nt;
+      cpNote.className = c5.warn ? 'cp-note warn' : 'cp-note';
+    }
+
+    var html = '';
+    var codes = [];
+    GROUPS.forEach(function(g){
+      html += '<section class="grp"><div class="grp-h"><span class="gnum">' + g.no + '</span><h2>' + g.title + '</h2><span class="gsub">' + g.sub + '</span></div>';
+      ENTRIES.forEach(function(en){
+        if (en.g !== g.id) return;
+        var r = en.gen(sec) || {none:'暂无写法'};
+        html += '<article class="row"><div class="who"><div class="nm">' + esc(en.name) + '</div><div class="pl">' + esc(en.plat) + '</div></div><div class="fmt">';
+        if (r.none){
+          html += '<div class="na">不支持 · ' + esc(r.none) + '</div>';
+        } else {
+          var idx = codes.length;
+          codes.push(r.code);
+          html += '<div class="code"><button class="copy" type="button" data-i="' + idx + '">复制</button><pre>' + esc(r.code) + '</pre></div>';
+        }
+        if (r.warn) html += '<div class="warn">' + esc(r.warn) + '</div>';
+        var nt2 = en.note || '';
+        if (r.note) nt2 += (nt2 ? ' ' : '') + r.note;
+        html += '</div><div class="note">' + esc(nt2) + '</div></article>';
+      });
+      html += '</section>';
+    });
+    listEl.innerHTML = html;
+    currentCodes = codes;
+    $('listSub').textContent = '共 ' + ENTRIES.length + ' 种 · 间隔变化后实时更新';
+  }
+  presetsEl.innerHTML = PRESETS.map(function(p){
+    return '<button type="button" class="chip" data-sec="' + (p.n * FACTOR[p.u]) + '" data-n="' + p.n + '" data-u="' + p.u + '">' + p.n + ' ' + UNAME[p.u] + '</button>';
+  }).join('');
+
+  presetsEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button.chip') : null;
+    if (!b) return;
+    numEl.value = b.getAttribute('data-n');
+    unitEl.value = b.getAttribute('data-u');
+    render();
+  });
+  numEl.addEventListener('input', function(){
+    var n = Number(numEl.value);
+    if (numEl.value === '' || !isFinite(n) || n < 1) return;
+    if (n > 99999) { n = 99999; numEl.value = n; }
+    render();
+  });
+  numEl.addEventListener('blur', function(){
+    var n = Math.floor(Number(numEl.value));
+    if (!(n >= 1)) numEl.value = 1;
+    else if (n > 99999) numEl.value = 99999;
+    render();
+  });
+  unitEl.addEventListener('change', render);
+
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1500);
+  }
+  function flash(btn){
+    var old = btn.textContent;
+    btn.textContent = '已复制';
+    btn.classList.add('done');
+    setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1200);
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+  }
+  function copyText(text, btn){
+    var done = function(){ toast('已复制到剪贴板'); if (btn) flash(btn); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+  listEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.copy') : null;
+    if (!b) return;
+    var code = currentCodes[Number(b.getAttribute('data-i'))];
+    if (code == null) return;
+    copyText(code, b);
+  });
+  $('cpCopy').addEventListener('click', function(){
+    var code = this.getAttribute('data-code');
+    if (code) copyText(code, this);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
