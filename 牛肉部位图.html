@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f4f0">
+<title>牛肉部位图 · 各国分割对照</title>
+<style>
+  :root{
+    --bg:#f5f4f0; --card:#ffffff; --ink:#17191e; --ink2:#4a5058; --muted:#8b9099;
+    --line:#e6e3db; --accent:#0e5b46; --soft:#e8f2ee; --bg-soft:#faf9f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:14.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased; padding:34px 18px 64px; min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header .brand{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:12.5px;letter-spacing:1.2px;font-weight:600}
+  header .brand i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+  h1{font-size:25px;font-weight:600;letter-spacing:.5px;margin-top:8px}
+  .beta-tag{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.3px;color:#ffd28a;background:rgba(245,165,36,.13);border:1px solid rgba(245,165,36,.45);border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:3px;white-space:nowrap}
+  .sub{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.75}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
+  .tab{
+    border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:12px;
+    padding:8px 14px 7px;font:inherit;cursor:pointer;text-align:left;line-height:1.35;
+    transition:all .16s;display:inline-flex;flex-direction:column;gap:1px;
+  }
+  .tab b{font-size:13.5px;font-weight:600}
+  .tab small{font-size:10.5px;color:var(--muted);letter-spacing:.3px}
+  .tab:hover{border-color:#bfd6cc;color:var(--ink)}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px -8px rgba(14,91,70,.55)}
+  .tab.on small{color:rgba(255,255,255,.72)}
+
+  .board{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:14px;align-items:start}
+  .stage{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px;
+    box-shadow:0 1px 2px rgba(23,25,30,.035), 0 12px 30px -18px rgba(23,25,30,.18);
+    min-width:0;
+  }
+  .stage-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:2px 6px 4px}
+  .std-name{font-size:13px;font-weight:600;color:var(--accent)}
+  .std-note{font-size:11.5px;color:var(--muted)}
+  .svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  svg#cow{display:block;width:100%;min-width:700px;height:auto;user-select:none;-webkit-user-select:none}
+  .cut{stroke:#fffdf8;stroke-width:2.4;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
+  .cut:hover{filter:brightness(1.07) saturate(1.06)}
+  .cut.active{stroke:#2b1a12;stroke-width:3.4}
+  .lbl{pointer-events:none;font-weight:600;fill:#2b1a12;letter-spacing:.3px;paint-order:stroke;stroke:rgba(255,250,240,.55);stroke-width:2.6px;stroke-linejoin:round}
+  .lbl .sub{font-weight:500;fill:rgba(43,26,18,.74);letter-spacing:.2px;font-size:10.2px}
+  .stage-foot{font-size:11.5px;color:var(--muted);padding:6px 6px 2px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .swipe-tip{display:none;color:var(--accent);font-weight:600}
+
+  .info{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;
+    box-shadow:0 1px 2px rgba(23,25,30,.035), 0 12px 30px -18px rgba(23,25,30,.18);
+    position:sticky;top:14px;min-width:0;
+  }
+  .info .mode{font-size:11.5px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:999px;padding:2px 10px;display:inline-block}
+  .info h2{font-size:22px;font-weight:600;letter-spacing:.3px;margin:9px 0 1px;line-height:1.35}
+  .info .alt{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .meters{display:flex;gap:16px;flex-wrap:wrap;margin-top:11px}
+  .meter{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .meter b{color:#c8553d;font-weight:600;font-size:12.5px;letter-spacing:2px}
+  .ib{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+  .ib .k{font-size:11px;color:var(--muted);letter-spacing:.8px;margin-bottom:3px}
+  .ib .v{font-size:12.8px;color:var(--ink2);line-height:1.75}
+
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 18px;margin-top:14px;
+    box-shadow:0 1px 2px rgba(23,25,30,.035);
+  }
+  .panel h2{font-size:16.5px;font-weight:600;letter-spacing:.3px}
+  .panel .lead{font-size:13px;color:var(--ink2);margin-top:5px;line-height:1.8}
+  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .box{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .box b{display:block;font-size:13px;color:var(--accent);margin-bottom:4px}
+  .box p{font-size:12.3px;color:var(--ink2);line-height:1.8}
+  .checks{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+  .checks .box.full{grid-column:1/-1}
+  .checks .box b em{font-style:normal;font-weight:600;color:#fff;background:var(--accent);border-radius:999px;font-size:10.5px;padding:1px 8px;margin-left:6px;vertical-align:1.5px}
+  .checks .box b em.part{background:#b5651d}
+  .checks .box b em.no{background:#9a5b0c;background:#8d4f1a}
+  .checks .box p b{display:inline;font-weight:600;color:var(--ink)}
+
+  .tw{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:1220px;font-size:12.6px}
+  .tw.compact table{min-width:680px}
+  th{background:#f6f4ef;text-align:left;padding:9px 12px;font-weight:600;color:var(--ink2);white-space:nowrap;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.3px}
+  td{padding:9px 12px;border-bottom:1px solid #efede6;vertical-align:top;color:var(--ink2);line-height:1.65}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fbfaf7}
+  td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+  .tnote{font-size:11.8px;color:var(--muted);margin-top:9px;line-height:1.75}
+
+  .grades{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+  .grade.wide{grid-column:1/-1}
+  .grade{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .grade .flag{font-size:12.5px;font-weight:600;color:var(--accent);margin-bottom:3px}
+  .grade p{font-size:12.4px;color:var(--ink2);line-height:1.8}
+  .grade p b{color:var(--ink);font-weight:600}
+
+  footer{margin-top:22px;color:#a7a9ad;font-size:11.8px;line-height:1.8;text-align:center}
+
+  @media (max-width:860px){
+    body{padding:24px 12px 48px}
+    h1{font-size:22px}
+    .board{grid-template-columns:1fr}
+    .info{position:static}
+    .why{grid-template-columns:1fr}
+    .checks{grid-template-columns:1fr}
+    .grades{grid-template-columns:1fr}
+    .panel{padding:15px 14px}
+    .tab{padding:7px 11px 6px}
+    .swipe-tip{display:inline}
+    .stage-foot .click-tip{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i></i>AI 生成 · 肉类科普</div>
+    <h1>牛肉部位图<em class="beta-tag">Beta</em></h1>
+    <p class="sub">一头牛从脖子到后腿怎么分？点色块看部位说明；上方切换中国 / 美国 / 日本 / 澳大利亚 / 巴西 / 俄罗斯，能直观看到各国分割标准的差别。</p>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="board">
+    <section class="stage">
+      <div class="stage-head">
+        <span class="std-name" id="stdName"></span>
+        <span class="std-note" id="stdNote"></span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="cow" viewBox="0 0 920 500" role="img" aria-label="牛胴体部位示意图">
+          <defs>
+            <clipPath id="cowClip">
+              <path d="M58 214 C50 202 56 186 72 178 L100 166 C112 148 136 136 158 134 C196 112 240 98 286 102 C356 110 468 124 552 120 C618 114 688 104 738 120 C766 130 784 150 788 180 C790 206 782 232 772 258 C770 290 764 324 758 356 C754 392 750 430 750 468 L750 474 L702 474 L702 468 C700 436 696 404 690 374 C682 352 666 336 644 330 C590 326 480 334 392 330 C360 330 340 338 326 354 C318 386 314 424 316 462 L316 474 L262 474 L262 462 C260 430 254 392 244 360 C232 350 214 336 196 322 C172 306 150 290 130 274 C116 262 104 252 92 244 C78 236 66 228 58 214 Z"/>
+              <path d="M300 336 L356 360 L356 462 Q356 474 344 474 L314 474 Q300 474 300 462 Z"/>
+              <path d="M738 300 L776 340 L776 462 Q776 474 764 474 L748 474 Q736 474 736 462 Z"/>
+            </clipPath>
+          </defs>
+
+          <ellipse cx="460" cy="480" rx="370" ry="11" fill="rgba(70,50,30,.07)"/>
+
+          <!-- 远侧两条腿 -->
+          <path d="M300 336 L356 360 L356 462 Q356 474 344 474 L314 474 Q300 474 300 462 Z" fill="#e9dbc6" stroke="#43322a" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M738 300 L776 340 L776 462 Q776 474 764 474 L748 474 Q736 474 736 462 Z" fill="#e9dbc6" stroke="#43322a" stroke-width="3" stroke-linejoin="round"/>
+
+          <!-- 主体剪影 -->
+          <path d="M58 214 C50 202 56 186 72 178 L100 166 C112 148 136 136 158 134 C196 112 240 98 286 102 C356 110 468 124 552 120 C618 114 688 104 738 120 C766 130 784 150 788 180 C790 206 782 232 772 258 C770 290 764 324 758 356 C754 392 750 430 750 468 L750 474 L702 474 L702 468 C700 436 696 404 690 374 C682 352 666 336 644 330 C590 326 480 334 392 330 C360 330 340 338 326 354 C318 386 314 424 316 462 L316 474 L262 474 L262 462 C260 430 254 392 244 360 C232 350 214 336 196 322 C172 306 150 290 130 274 C116 262 104 252 92 244 C78 236 66 228 58 214 Z"
+            fill="#f7ecd9" stroke="#43322a" stroke-width="3" stroke-linejoin="round"/>
+          <!-- 眼睛 -->
+          <circle cx="122" cy="176" r="4.6" fill="#43322a"/>
+
+          <g clip-path="url(#cowClip)" id="cuts"></g>
+          <!-- 牛角、耳朵、尾巴（装饰，不参与分区） -->
+          <g id="deco">
+            <path d="M786 196 C 801 228 797 288 787 330" fill="none" stroke="#43322a" stroke-width="6" stroke-linecap="round"/>
+            <path d="M787 326 C 799 340 795 358 783 366 C 773 354 775 336 787 326 Z" fill="#43322a"/>
+            <path d="M146 138 C 139 118 146 104 163 95 C 157 110 154 124 157 137 Z" fill="#f4e6cf" stroke="#43322a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M156 140 C 173 130 192 133 199 147 C 187 153 170 153 158 148 Z" fill="#f7ecd9" stroke="#43322a" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="76" cy="199" r="3.4" fill="#43322a" opacity=".68"/>
+          </g>
+          <g id="labels"></g>
+        </svg>
+      </div>
+      <div class="stage-foot">
+        <span>示意图：分区按各国惯例简化，实际分割以骨缝与肌肉走向为准</span>
+        <span class="swipe-tip">← 左右滑动查看整牛 →</span>
+        <span class="click-tip">点击色块切换部位</span>
+      </div>
+    </section>
+
+    <aside class="info" id="info">
+      <span class="mode" id="infoMode"></span>
+      <h2 id="infoName">—</h2>
+      <div class="alt" id="infoAlt"></div>
+      <div class="meters">
+        <span class="meter">嫩度 <b id="mT"></b></span>
+        <span class="meter">油花 <b id="mM"></b></span>
+      </div>
+      <div class="ib"><div class="k">各国叫法 / 对应部位</div><div class="v" id="infoMap"></div></div>
+      <div class="ib"><div class="k">口感与适合做法</div><div class="v" id="infoDesc"></div></div>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <h2>各国标准到底差在哪？</h2>
+    <p class="lead">是的，标准不一样，而且不是「翻译不同」这么简单：部位边界、名称体系、等级评定三套东西都各自独立。最直观的是切法——同一头牛，美国先砍成几大块，中国按菜的吃法切得很碎，日本按油脂纹理细分，澳洲用统一编号，巴西按前躯、后躯、肋排分区并用葡语命名，俄罗斯按 ГОСТ 31797-2012 用俄语传统名分块（толстый край、тонкий край、вырезка、огузок…）。</p>
+    <div class="why">
+      <div class="box">
+        <b>① 切法按各自的饮食走</b>
+        <p>中国按菜品和肌肉走向把半胴体分出 30 多种分割肉（GB/T 17238-2022：脖肉、上脑、眼肉、肩肉、辣椒条、牛腩、米龙、牛霖、黄瓜条…）；美国先劈成 8 大 primal（Chuck、Rib、Short Loin、Sirloin、Round、Flank、Short Plate、Brisket），再拆 subprimal；日本按 かた・ロース・バラ・モモ 四大块再细分；澳洲按 AUS-MEAT 编号（如 Striploin 2143、Cube Roll 2243、Tenderloin 2150）；巴西按 MAPA 的 Portaria SIPA nº 5/1988 把半胴体分出前躯（dianteiro）、后躯（traseiro）、肋排（costela），再按 ABIEC 目录给每块编号（Picanha 68、Contrafilé 54、Coxão Mole 71）；俄罗斯按 ГОСТ 31797-2012（Мясо. Разделка говядины на отрубы）把半胴体切成颈、肩胛、胸、背（толстый край）、腰（тонкий край）、腹（пашина）、臀腿（оковалок、кострец、огузок）等大块，名字沿用俄语肉档的传统叫法。出口中国的俄牛，厂方还会按买家规格再细切成翼板肉、板腱、上脑心这些外贸部位。</p>
+      </div>
+      <div class="box">
+        <b>② 同名不同位，最容易踩坑</b>
+        <p>美式的 Sirloin 在腰骶部（Short Loin 后面）；而英国、澳洲、日本的 Sirloin／サーロイン 多指背最长肌那一带。中文「西冷」音译自 sirloin，实际就是外脊，美国超市的 New York Strip 也是它。眼肉反而对应美国 Ribeye、日本リブロース、澳洲 Cube Roll / Scotch Fillet、巴西 Filé de Costela。到了巴西还要再绕一层：整块臀肉叫 Alcatra，分开卖又有 Picanha（臀腰盖）、Maminha（尾臀三角）、Miolo（臀肉芯）三个名字。俄语也反着来：толстый край（厚边）是肋背、对应眼肉，тонкий край（薄边）才是腰背、对应西冷，按字面直译最容易买反。</p>
+      </div>
+      <div class="box">
+        <b>③ 等级体系不能互换</b>
+        <p>USDA 按大理石花纹＋生理成熟度分 Prime / Choice / Select；日本用步留等级（A/B/C）× 肉质等级（1–5）写成 A5、A3；澳洲常见 MSA 星级和大理石纹评分 MB；中国 GB/T 29392-2022 胴体分特级 / 优级 / 良好级 / 普通级；巴西干脆没有全国质量等级，只有按性别、齿龄、重量、脂肪覆盖的胴体分类。所以「A5 和 Prime 谁高」没有任何官方换算，巴西牛肉也没有「Prime 级」一说；俄罗斯则按 ГОСТ 779-87 只按肥度（肌肉发育＋脂肪覆盖）分一级、二级，同样不看雪花。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>主要部位 · 各国叫法对照表</h2>
+        <div class="tw">
+      <table>
+        <thead>
+        <tr><th>中国叫法（GB/T 17238）</th><th>美国（USDA / IMPS）</th><th>日本（部分肉）</th><th>澳大利亚（AUS-MEAT）</th><th>巴西（MAPA / ABIEC）</th><th>俄罗斯（ГОСТ 31797）</th></tr>
+        </thead>
+        <tbody>
+        <tr><td>眼肉（肉眼）</td><td>Rib · Ribeye Roll</td><td>リブロース</td><td>Cube Roll / Scotch Fillet</td><td>Filé de Costela（59–61）</td><td>Толстый край</td></tr>
+        <tr><td>外脊（西冷）</td><td>Short Loin · Strip Loin（NY Strip）</td><td>サーロイン</td><td>Striploin</td><td>Contrafilé（54–58）</td><td>Тонкий край</td></tr>
+        <tr><td>里脊（牛柳 / 菲力）</td><td>Tenderloin（位于 Short Loin 内）</td><td>ヒレ</td><td>Tenderloin / Eye Fillet</td><td>Filé Mignon（50–52）</td><td>Вырезка</td></tr>
+        <tr><td>上脑</td><td>Chuck（Chuck Eye 一带）</td><td>肩ロース</td><td>Chuck</td><td>Acém 上半（含 Cupim 另算）</td><td>无独立名（肩胛前段）</td></tr>
+        <tr><td>肩肉 · 辣椒条 · 板腱</td><td>Chuck · Blade · Flat Iron</td><td>かた（ミスジ 等）</td><td>Chuck · Blade · Oyster Blade</td><td>Acém · Peixinho · Raquete（Pá 在肩胛）</td><td>Лопаточная часть · Плечевая часть</td></tr>
+        <tr><td>胸肉</td><td>Brisket</td><td>肩バラ / ブリスケット</td><td>Brisket</td><td>Peito（105）</td><td>Грудинка</td></tr>
+        <tr><td>牛腩 · 腹肉</td><td>Short Plate / Flank</td><td>バラ / ともバラ</td><td>Thin Flank / Flank / Navel</td><td>Fraldinha · Bife do Vazio（92 / 91）</td><td>Пашина</td></tr>
+        <tr><td>臀肉</td><td>Sirloin（Top）/ Rump</td><td>ランプ</td><td>Rump</td><td>Alcatra（63–66）· Maminha（69–70）· Picanha（68）</td><td>Кострец · Оковалок</td></tr>
+        <tr><td>牛霖</td><td>Sirloin Tip / Knuckle</td><td>シンタマ</td><td>Knuckle</td><td>Patinho（86）</td><td>Огузок（前部）</td></tr>
+        <tr><td>米龙</td><td>Top Round（Inside Round）</td><td>内もも</td><td>Topside</td><td>Coxão Mole（71–75）</td><td>Огузок</td></tr>
+        <tr><td>大黄瓜条（大米龙）· 小黄瓜条（小米龙）</td><td>Bottom Round（Flat）· Eye of Round</td><td>外もも</td><td>Outside Flat · Silverside · Eye Round</td><td>Coxão Duro（76–81）· Lagarto（82–85）</td><td>Оковалок（外侧）</td></tr>
+        <tr><td>牛前腱 · 牛后腱</td><td>Foreshank / Hindshank</td><td>スネ</td><td>Shin-Shank</td><td>Músculo（dianteiro / traseiro，101 / 90）</td><td>Голяшка передняя / задняя</td></tr>
+        <tr><td>牛小排（去骨）· 牛仔骨（带骨）</td><td>Short Ribs · Bone-in Short Ribs（flanken）</td><td>カルビ（中落ち）</td><td>Short Ribs（flanken / English cut）</td><td>Costela · Costelinha（do dianteiro / do traseiro）</td><td>Грудинка / Пашина（带骨肋条）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">对照为近似关系：各国边界和命名并不一一对应，比如美国的 Chuck 一口价包含了中国的上脑、肩肉、辣椒条等好几块；日本的 肩ロース 在美国可能被算进 Chuck Eye 或 Rib 前段；巴西的「上脑」在 Acém 里，而 Picanha 这种盖肉在中国国标里并没有单列名称。</p>
+  </section>
+
+  <section class="panel">
+    <h2>这几个常见叫法，分对了吗？</h2>
+    <p class="lead">按国标 GB/T 17238-2022 / GB/T 27643-2011 的分割图逐条核对：眼肉、西冷、大小黄瓜条都对得上；大米龙、小米龙是肉档行话，指的就是大小黄瓜条，和国标里的「米龙」不是一块；牛小排属于零售叫法，国标里没有单列；俄罗斯牛肉的「翼板肉」和台湾说的「翼板（板腱）」也不是同一块。潮汕火锅的吊龙、匙仁、五花趾这些俗称，见下一张对照表。</p>
+    <div class="checks">
+      <div class="box">
+        <b>眼肉<em>对</em></b>
+        <p>第 6–12 肋之间的<b>背最长肌</b>，英文 Ribeye；澳洲 Cube Roll / Scotch Fillet，巴西 Filé de Costela。它和「牛眼」没关系，也不是里脊；菜单上的「肉眼」是同一块，「眼肉盖 / 老饕肉」是它上方的 Ribeye Cap。国标以第 12–13 胸椎与<b>外脊（西冷）</b>分界，图里的线就是按这个切的。</p>
+      </div>
+      <div class="box">
+        <b>西冷（外脊）<em>对，但别看错英文</em></b>
+        <p>国标写「外脊」，英文 Striploin：第 12–13 胸椎到第 1 腰椎的背最长肌。美国叫 Strip Loin / NY Strip，巴西 Contrafilé，澳洲 Striploin，日本 サーロイン。但美国自己的 <b>Sirloin</b> 在更靠后的腰骶部（≈ 巴西 Alcatra、日本 ランプ），更瘦、更便宜；有些中文菜单把美国 Sirloin 也译成「沙朗」，就和西冷撞名了。</p>
+      </div>
+      <div class="box">
+        <b>大 / 小黄瓜条<em>对，大小别弄混</em></b>
+        <p>这是国内的习惯叫法，都是后腿的瘦长肉：<b>大黄瓜条</b> = 臀股二头肌，英文 Outside Flat，巴西 Coxão Duro，美国 Bottom Round（Flat）；<b>小黄瓜条</b> = 半腱肌，形如黄瓜管（也叫「鲤鱼管」），英文 Eye Round，巴西 Lagarto（连在 Coxão Duro 上一起卖）。肉档和进口冻肉常叫「大米龙 / 小米龙」，就是它俩，下面单独说。</p>
+      </div>
+      <div class="box">
+        <b>牛小排<em class="part">零售叫法</em></b>
+        <p>国标分割牛肉里没有「小排」这一条。去骨<b>牛小排</b>是第 5–8 肋附近剔下的肋条肉（Short Ribs），在中国归牛腩 / 肋条，美国归 Short Plate 或 Chuck；带骨横切 3 根肋骨就是韩式<b>牛仔骨</b>（flanken cut）。巴西一律叫 Costela（前肋 Costela do Dianteiro、后肋 Costela do Traseiro），整排炭烤再切。它和猪小排没关系，也不在里脊旁边。</p>
+      </div>
+      <div class="box full">
+        <b>大米龙 · 小米龙<em>对，但不等于国标「米龙」</em></b>
+        <p>这两个是肉档和进口冻肉的行话，<b>国标 GB/T 17238 里没有这两个名称</b>，而且跟国标里那块「米龙」不是同一块，最容易在这里绕晕：</p>
+        <p><b>大米龙</b> = <b>大黄瓜条</b>（别名「烩扒」）：臀股二头肌，后腿外侧那条长而宽的瘦肉，英文 Outside Flat；巴西 Coxão Duro、阿根廷 cuadrada，美国算 Bottom Round（Flat）。</p>
+        <p><b>小米龙</b> = <b>小黄瓜条</b>（别名「鲤鱼管」）：半腱肌，贴着大米龙、形状像根管子，英文 Eye Round；巴西 Lagarto（常跟 Coxão Duro 连在一起卖）、阿根廷 peceto。</p>
+        <p><b>米龙</b> = 国标名，别名「针扒」：半膜肌，在后腿<b>内侧</b>，英文 Topside；巴西 Coxão Mole、阿根廷 nalga。它和牛霖、臀肉才是同一套叫法。</p>
+        <p>记法：从后面看后腿，上头是臀肉（尾龙扒 / Rump），下面外侧是大米龙，贴着它后内侧的管状肉是小米龙；<b>内侧</b>是米龙（针扒）；靠膝盖前面那块圆的是牛霖（膝圆 / 和尚头）。嫩度上牛霖、米龙较嫩，小米龙次之，大米龙纤维最粗，更适合炖卤、绞肉或做牛肉干。</p>
+      </div>
+      <div class="box full">
+        <b>翼板肉<em class="part">看语境：俄罗斯／大陆进口 = 上脑边；台湾常指板腱</em></b>
+        <p>「翼板肉」不是国标名称，同一个中文名在不同市场指的是两块不同的肉，买之前先看英文：</p>
+        <p><b>俄罗斯牛肉和大陆进口冻肉说的「翼板肉」</b>＝ <b>Chuck Flap</b>，也叫上脑边、羽下肉：长在上脑（Chuck Roll）外缘、贴肩胛骨与肋骨的那条扁肉，油花细、粗筋少。俄罗斯 Miratorg 等厂对华出口时按这个细部位单切，但它<b>不在 ГОСТ 31797-2012 的部位清单里</b>——ГОСТ 里这一带归在 лопаточная часть（肩胛）和 подплечный край（胸肩边）之内，翼板肉是外贸合同和厂方规格里的细切名，中文名沿用澳洲体系的叫法。</p>
+        <p><b>台湾、日式烧肉菜单上的「翼板」</b>多半指 <b>Top Blade（板腱，又称牡蛎肉 Oyster Blade）</b>：在肩胛骨脊下方，中间贯一条筋，横切带筋就是板腱牛排，去筋后叫 Flat Iron（平铁）。</p>
+        <p>一句话分辨：<b>板腱</b>在肩胛骨脊下、中间有一条筋；<b>翼板肉（Chuck Flap）</b>在上脑外缘、是薄扁的一条。两者相邻但英文一个是 Top Blade、一个是 Chuck Flap，报盘写英文才不会拿错。</p>
+      </div>
+    </div>
+    <p class="tnote">图中的分区是按各国分割惯例做的示意简化，不是解剖级图纸；实际分割以骨缝、肌肉走向和当地加工厂的修清标准为准。</p>
+  </section>
+
+  <section class="panel">
+    <h2>潮汕火锅的吊龙、匙仁、五花趾，是国标里的哪块？</h2>
+    <p class="lead">这些是潮汕方言的俗称，不在 GB/T 17238 的分割体系里，也没有统一编号——同一家店的「吊龙」，前后段可能分别落在眼肉和外脊上。下面按常见分法对到国标部位，买肉或点单时好对照。</p>
+    <div class="tw compact">
+      <table>
+        <thead><tr><th>潮汕叫法</th><th>在牛身上</th><th>对应国标部位</th><th>口感 / 涮多久</th></tr></thead>
+        <tbody>
+          <tr><td>脖仁（雪花）</td><td>颈后接肩背前端的隆起处，油花密，一头牛只出 1% 左右</td><td>上脑前段（连脖肉）</td><td>肥嫩带点脆，8–12 秒</td></tr>
+          <tr><td>吊龙</td><td>脊背那条长肉（背最长肌），从肋脊一直连到腰背</td><td>眼肉＋外脊（西冷）</td><td>瘦中带一线肥，8–12 秒</td></tr>
+          <tr><td>吊龙伴</td><td>吊龙两侧带肥的边条，量很少</td><td>眼肉盖（Ribeye Cap）/ 肋脊边条</td><td>比吊龙更肥更香滑，8–12 秒</td></tr>
+          <tr><td>匙仁</td><td>肩胛部、脖仁下方，肥瘦适中</td><td>肩肉（三角肌、肩胛下肌一带）</td><td>嫩、带细筋，约 8 秒</td></tr>
+          <tr><td>匙柄</td><td>肩胛骨外侧的一条，切面中间有树杈状白筋</td><td>板腱（冈下肌）</td><td>瘦、带筋脆弹，约 8 秒</td></tr>
+          <tr><td>胸口朥</td><td>前胸的脂肪和软组织，通体乳白</td><td>胸肉（胸口油）</td><td>越煮越脆不腻，30 秒–5 分钟</td></tr>
+          <tr><td>肥胼</td><td>腹壁夹层，瘦肉和黄色牛油一层叠一层</td><td>牛腩（腹肉带肥层那段）</td><td>香滑肥嫩，约 12 秒</td></tr>
+          <tr><td>嫩肉</td><td>臀部到后腿上部的瘦肉，要切得厚一点</td><td>臀肉 / 米龙 / 牛霖</td><td>瘦而嫩，8–10 秒</td></tr>
+          <tr><td>三花趾</td><td>前腿肌腱，筋花细、通常三道</td><td>牛前腱</td><td>比五花趾嫩，8–10 秒</td></tr>
+          <tr><td>五花趾</td><td>后腿内侧肌腱，筋花粗、纹路像叶脉</td><td>牛后腱</td><td>最弹牙，10–15 秒</td></tr>
+          <tr><td>牛肉丸 / 牛筋丸</td><td>后腿剔下的瘦肉和边角，捶打成浆</td><td>米龙 / 牛霖（瘦肉边角）</td><td>小火煮 3–5 分钟</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">说明：潮汕分法靠师傅刀法，没有官方编号；《陆丰黄牛胴体生产与分割技术规程》（报批稿）里把肩肉、板腱分别括注为「匙仁」「匙柄」，可作参照。吊龙是否含菲力、吊龙伴是眼肉盖还是里脊，各家说法不一，表里取较通行的一种。牛肉丸另见地方标准 DBS44/005《汕头牛肉丸》，要求牛肉含量 ≥90%。</p>
+  </section>
+
+  <section class="panel">
+    <h2>等级评定也不是一回事</h2>
+    <div class="grades">
+      <div class="grade">
+        <div class="flag">美国 · USDA</div>
+        <p>质量等级 8 级，市面常见 <b>Prime &gt; Choice &gt; Select</b>（往下还有 Standard、Commercial 等）。主要按大理石花纹和生理成熟度定级，Prime 油花最多。</p>
+      </div>
+      <div class="grade">
+        <div class="flag">日本 · JMGA 牛枝肉取引規格</div>
+        <p>步留等级 <b>A / B / C</b> × 肉质等级 <b>1–5</b>，写成 A5、A4。肉质取霜降（BMS）、肉色、脂肪色、紧实度四项里的最低一项。</p>
+      </div>
+      <div class="grade">
+        <div class="flag">澳大利亚 · AUS-MEAT / MSA</div>
+        <p><b>MSA 3–5 星</b>按不同做法评嫩度、多汁性和风味，另有<b>大理石纹评分 MB</b>；澳洲和牛常见 MB 6–9+。包装上两种标法都有人用。</p>
+      </div>
+      <div class="grade">
+        <div class="flag">中国 · GB/T 29392-2022</div>
+        <p>牛胴体分<b>特级、优级、良好级、普通级</b>；外脊、眼肉、上脑、里脊再分 <b>S / A / B / C</b> 级。另外：GB/T 17238-2022 分割牛肉已不再做质量分级。</p>
+      </div>
+      <div class="grade wide">
+        <div class="flag">巴西 · MAPA / SIF（没有质量等级）</div>
+        <p>巴西<b>没有</b>类似 USDA Prime 的全国质量等级。MAPA 的胴体分类（IN 9/2004）只看<b>性别、齿龄（切齿 0–8 颗）、胴体重量、脂肪覆盖 1–5 档</b>，不做肉质评级；屠宰厂可以自己定标准，少数品牌会委托第三方按 USDA 或 AUS-MEAT 分级（所以偶尔能见到「巴西 Prime」字样，那是品牌自己的说法）。出口靠的是 <b>SIF 联邦检验</b>，输华牛肉按双方议定书要求 <b>30 月龄以下、剔骨</b>。巴西的标准强在「分割规范」——MAPA 的 Portaria SIPA nº 5/1988 定义部位名称和边界，ABIEC 目录统一成编号，而非等级。</p>
+      </div>
+      <div class="grade wide">
+        <div class="flag">俄罗斯 · ГОСТ 779-87 / ГОСТ 34120-2017（按肥度，不按雪花）</div>
+        <p>俄罗斯<b>没有</b> USDA Prime 那种按大理石花纹的全国质量等级。牛肉按<b>肥度</b>分：ГОСТ 779-87 把半胴体分<b>一级、二级</b>（看肌肉发育和皮下脂肪覆盖，一级从第 8 肋覆到坐骨结节），另有<b>瘦牛肉</b>和幼牛；ГОСТ 34120-2017 规定屠宰牛及胴体／半胴体／四分之一胴体的技术要求。部位分割按 <b>ГОСТ 31797-2012</b>（切割方案、切块名称和特性，分带骨和去骨）。市场上个别品牌或进口商自己标 Prime、Choice 之类的字样，那是企业或渠道的叫法，不是 ГОСТ 等级。</p>
+      </div>
+    </div>
+    <p class="tnote">提醒：这些等级没有官方换算表，A5 ≠ Prime；不同国家评价指标、取样位置、分母都不同，只能按油花和口感大致对照着看。</p>
+  </section>
+
+  <footer>单文件离线可用 · 资料参考 GB/T 17238-2022、GB/T 27643-2011、GB/T 29392-2022、USDA IMPS、JMGA 牛枝肉取引規格、AUS-MEAT、MAPA Portaria SIPA nº 5/1988、ABIEC 巴西牛肉分割目录、MAPA IN 9/2004、海关总署输华公告、《陆丰黄牛胴体生产与分割技术规程》（报批稿）、ГОСТ 31797-2012、ГОСТ 779-87、ГОСТ 34120-2017、ГОСТ 33818-2016</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- 几何工具 ---------- */
+  function onLine(line, y){
+    var a = line[0], b = line[1];
+    if (y <= a[1]) return a[0];
+    if (y >= b[1]) return b[0];
+    return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+  }
+  function mkGeo(L, R, V){
+    function lineOf(ref){
+      if (ref === 'L') return L;
+      if (ref === 'R') return R;
+      return V[ref];
+    }
+    var geo = { L:L, R:R, V:V };
+    geo.cell = function(a, b, y0, y1){
+      var la = lineOf(a), lb = lineOf(b);
+      return [[onLine(la, y0), y0], [onLine(lb, y0), y0], [onLine(lb, y1), y1], [onLine(la, y1), y1]];
+    };
+    geo.step = function(a, b, c, ya, yb, y1){
+      var la = lineOf(a), lb = lineOf(b), lc = lineOf(c);
+      return [
+        [onLine(la, ya), ya], [onLine(lb, ya), ya],
+        [onLine(lb, yb), yb], [onLine(lc, yb), yb],
+        [onLine(lc, y1), y1], [onLine(la, y1), y1]
+      ];
+    };
+    geo.rect = function(x0, x1, y0, y1){
+      return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    };
+    return geo;
+  }
+
+  var LEFT  = [[152, 40], [104, 400]];
+  var RIGHT = [[787, 40], [787, 560]];
+
+  var gCN = mkGeo(LEFT, RIGHT, [
+    [[208, 40], [194, 560]],
+    [[320, 40], [300, 560]],
+    [[438, 40], [418, 560]],
+    [[590, 40], [578, 560]],
+    [[678, 40], [672, 560]]
+  ]);
+  var gUS = mkGeo(LEFT, RIGHT, [
+    [[208, 40], [196, 560]],
+    [[320, 40], [304, 560]],
+    [[438, 40], [424, 560]],
+    [[592, 40], [582, 560]]
+  ]);
+  var gJP = mkGeo(LEFT, RIGHT, [
+    [[206, 40], [196, 560]],
+    [[314, 40], [302, 560]],
+    [[434, 40], [422, 560]],
+    [[588, 40], [580, 560]],
+    [[678, 40], [672, 560]]
+  ]);
+  var gAU = mkGeo(LEFT, RIGHT, [
+    [[206, 40], [194, 560]],
+    [[316, 40], [302, 560]],
+    [[436, 40], [422, 560]],
+    [[594, 40], [584, 560]],
+    [[680, 40], [674, 560]]
+  ]);
+  var gBR = mkGeo(LEFT, RIGHT, [
+    [[206, 40], [194, 560]],
+    [[316, 40], [302, 560]],
+    [[436, 40], [422, 560]],
+    [[594, 40], [584, 560]],
+    [[680, 40], [674, 560]]
+  ]);
+  var gRU = mkGeo(LEFT, RIGHT, [
+    [[206, 40], [194, 560]],
+    [[316, 40], [302, 560]],
+    [[436, 40], [422, 560]],
+    [[594, 40], [584, 560]],
+    [[680, 40], [674, 560]]
+  ]);
+
+  /* ---------- 数据 ---------- */
+  var MODES = [
+    {
+      id:'cn', label:'中国', std:'GB/T 17238-2022', stdShort:'GB/T 17238',
+      note:'《鲜、冻分割牛肉》· 分得最细，跟着菜品走',
+      defaultKey:'ribeye', geo:gCN,
+      regions:[
+        { k:'neck', n:'脖肉', sub:'Neck', a:'Neck · 牛颈肉、脖仁', map:'美国 Chuck 前段 · 日本 ネック · 澳洲 Chuck', d:'颈部活动多，瘦肉夹着细筋、纤维偏粗；适合炖汤、红烧、咖喱、绞肉馅，潮汕火锅会切「脖仁」。', t:2, m:1, fill:'#D8A15E', p:gCN.cell('L', 0, 60, 560), lx:166, ly:178, fs:15 },
+        { k:'highrib', n:'上脑', sub:'High Rib', a:'High Rib · 肩背肉', map:'美国 Chuck 上段（Chuck Eye）· 日本 肩ロース · 澳洲 Chuck · 潮汕 脖仁（雪花，上脑前段连颈处）', d:'颈后到肩前、脊骨两侧，肥瘦相间容易出雪花；薄切涮火锅、做肥牛，也可切厚片碳烤。', t:3, m:4, fill:'#E9A23B', p:gCN.cell(0, 1, 60, 188), lx:262, ly:128, fs:15 },
+        { k:'shoulder', n:'肩肉', sub:'Shoulder', a:'Shoulder · 含辣椒条、板腱', map:'日本 かた · 美国 Chuck · 澳洲 Blade / Chuck · 潮汕 匙仁（肩肉）、匙柄（板腱）', d:'肩胛附近，肌肉多、筋络交错，肉味浓；适合炖煮、咖喱、绞肉；板腱（牡蛎肉）切开可以当嫩牛排。', t:2, m:2, fill:'#CF8B62', p:gCN.cell(0, 1, 188, 272), lx:256, ly:224, fs:15 },
+        { k:'brisket', n:'胸肉', sub:'Brisket', a:'Brisket · 牛胸口、胸口油', map:'日本 肩バラ / ブリスケット · 美国 Brisket · 澳洲 Brisket · 潮汕 胸口朥（胸口油）', d:'前胸胸骨两侧，肥瘦分层还带筋膜；清炖、红烧、酱卤都行。潮汕火锅的「胸口朥」就是它上面的脂肪。', t:3, m:3, fill:'#F1C27D', p:gCN.cell(0, 1, 272, 360), lx:250, ly:310, fs:14.5 },
+        { k:'ribeye', n:'眼肉', sub:'Ribeye', a:'Ribeye · 肉眼、Ribeye Roll', map:'日本 リブロース · 美国 Rib / Ribeye Roll · 澳洲 Cube Roll（Scotch Fillet）· 潮汕 吊龙前段、吊龙伴（肋边带肥条）', d:'第 6–12 肋之间的背最长肌，油花最漂亮、肉汁多；厚切做肉眼牛排、碳烤，也常切薄片涮火锅。', t:5, m:5, fill:'#E4635B', p:gCN.cell(1, 2, 60, 252), lx:368, ly:152, fs:16 },
+        { k:'striploin', n:'外脊', sub:'Striploin', a:'Striploin · 西冷、纽约客', map:'日本 サーロイン · 美国 Short Loin 的 Strip Loin · 澳洲 Striploin · 潮汕 吊龙后段', d:'后腰脊背的背最长肌，一侧带油边，比里脊有嚼劲；煎西冷牛排、烧烤都合适，价格通常比眼肉亲民。', t:4, m:3, fill:'#EE9078', p:gCN.cell(2, 3, 60, 210), lx:510, ly:134, fs:16 },
+        { k:'tenderloin', n:'里脊', sub:'Tenderloin', a:'Tenderloin · 牛柳、菲力', map:'日本 ヒレ · 美国 Short Loin 里的 Tenderloin · 澳洲 Tenderloin（Eye Fillet）', d:'脊骨内侧的腰大肌，全牛最嫩、脂肪最少（约占 3%）；菲力牛排、威灵顿、滑炒牛柳。注：实际在胴体内侧，这里画成一条示意带。', t:5, m:1, fill:'#F6C28B', p:gCN.cell(2, 3, 210, 252), lx:510, ly:229, fs:12.5 },
+        { k:'flank', n:'牛腩', sub:'Flank', a:'Flank · 腹肉、坑腩', map:'日本 ともバラ · 美国 Flank / Short Plate · 澳洲 Thin Flank · 潮汕 肥胼（腹壁带肥层）', d:'腹部肋下的薄层肉，红白相间带筋膜；清炖萝卜牛腩、咖喱、红烧，粤菜的「牛坑腩」就出自这里。', t:3, m:3, fill:'#D29B7F', p:gCN.cell(1, 3, 252, 360), lx:430, ly:304, fs:16 },
+        { k:'rump', n:'臀肉', sub:'Rump', a:'Rump · 尾龙扒', map:'日本 ランプ · 美国 Top Sirloin 一带 · 澳洲 Rump · 潮汕 嫩肉（臀腿瘦肉）', d:'后腿上部、靠近胯骨，瘦肉扎实带一点油筋；烤牛排、熏牛肉、切薄片涮锅或小炒。', t:4, m:2, fill:'#B97A63', p:gCN.cell(3, 'R', 60, 205), lx:688, ly:138, fs:16 },
+        { k:'knuckle', n:'牛霖', sub:'Knuckle', a:'Knuckle · 膝圆、和尚头', map:'日本 シンタマ · 美国 Sirloin Tip · 澳洲 Knuckle', d:'后腿膝盖附近的股四头肌，几乎纯瘦、肉质细；卤、炒、做牛肉干和牛肉丸都好。', t:3, m:1, fill:'#E0A47C', p:gCN.cell(3, 4, 205, 360), lx:632, ly:282, fs:14.5 },
+        { k:'topside', n:'米龙', sub:'Topside', a:'Topside · 针扒（国标「米龙」）', map:'日本 内もも · 美国 Top Round · 澳洲 Topside', d:'后腿内侧，整块大而瘦、纤维细；做酱牛肉、卤肉、Roast Beef 或切丝炒。', t:3, m:1, fill:'#CF8F6B', p:gCN.cell(4, 'R', 205, 290), lx:728, ly:244, fs:15 },
+        { k:'outside', n:'大黄瓜条', sub:'Outside Flat', a:'Outside Flat · 烩扒、大米龙', map:'日本 外もも · 美国 Bottom Round · 澳洲 Silverside', d:'后腿外侧长条肉，纤维较粗但肉味足；适合炒、卤、做冷吃牛肉或手撕牛肉干。', t:2, m:1, fill:'#C27C5A', p:gCN.cell(4, 'R', 290, 360), lx:724, ly:322, fs:13.5 },
+        { k:'foreshank', n:'牛前腱', sub:'Foreshank', a:'Foreshank · 牛展、金钱展', map:'美国 Foreshank · 日本 スネ（前）· 潮汕 三花趾', d:'前腿小腿，筋多胶质足、久煮软糯弹牙；卤牛腱、酱牛肉、凉拌，切片记得逆纹。', t:2, m:1, fill:'#B88E72', p:gCN.rect(118, 430, 360, 560), lx:292, ly:418, fs:14 },
+        { k:'hindshank', n:'牛后腱', sub:'Hindshank', a:'Hindshank · 牛展', map:'美国 Hindshank · 日本 スネ（後）· 潮汕 五花趾', d:'后腿小腿，筋比前腱粗、胶质同样丰富；卤水、炖汤，后腱里带花纹的腱子芯就是「金钱腱」。', t:2, m:1, fill:'#B88E72', p:gCN.rect(560, 800, 360, 560), lx:722, ly:418, fs:14 }
+      ]
+    },
+    {
+      id:'us', label:'美国', std:'USDA / IMPS', stdShort:'USDA',
+      note:'先分 8 大 primal，再拆 subprimal',
+      defaultKey:'rib', geo:gUS,
+      regions:[
+        { k:'chuck', n:'肩胛部', sub:'Chuck', a:'Chuck · Chuck Roll / Chuck Eye', map:'≈ 中国上脑＋肩肉＋辣椒条＋部分脖肉 · 日本 肩ロース／かた', d:'肩部到颈后，筋肉与油花交织，价格实惠；美式 pot roast 炖牛肉、汉堡肉饼，也能切出 Chuck Eye 牛排。', t:2, m:2, fill:'#CF8B62', p:gUS.cell('L', 1, 60, 245), lx:256, ly:156, fs:15.5 },
+        { k:'brisket', n:'胸肉', sub:'Brisket', a:'Brisket · 全胸（含 Point / Flat）', map:'≈ 中国胸肉 · 日本 肩バラ／ブリスケット · 澳洲 Brisket', d:'胸前大块，肥瘦分层、胶原多；德州烟熏牛胸（低温慢烤十几小时）、corned beef、红烧炖煮。', t:3, m:3, fill:'#F1C27D', p:gUS.cell('L', 1, 245, 360), lx:248, ly:310, fs:14.5 },
+        { k:'rib', n:'肋脊部', sub:'Rib', a:'Rib · Ribeye Roll / Prime Rib', map:'≈ 中国眼肉 · 日本 リブロース · 澳洲 Cube Roll', d:'第 6–12 肋，油脂丰富；带骨整块烤就是 Prime Rib，去骨切块就是 Ribeye 牛排。', t:5, m:5, fill:'#E4635B', p:gUS.cell(1, 2, 60, 245), lx:366, ly:158, fs:16 },
+        { k:'plate', n:'胸腹肉', sub:'Short Plate', a:'Short Plate · Short Ribs / Pastrami', map:'≈ 中国牛腩前段、肋条 · 日本 バラ · 澳洲 Short Plate / Navel', d:'胸口下方带肋骨的腹肉，筋膜和脂肪多；烤肉片（牛小排 Short Ribs）、韩式烤牛五花，也拿来腌 pastrami。', t:2, m:4, fill:'#D29B7F', p:gUS.cell(1, 2, 245, 360), lx:366, ly:306, fs:14.5 },
+        { k:'shortloin', n:'短腰脊', sub:'Short Loin', a:'Short Loin · Strip Loin / T-bone', map:'≈ 中国外脊＋里脊前半 · 日本 サーロイン＋ヒレ · 澳洲 Striploin＋Tenderloin', d:'出产纽约客（Strip Steak）与菲力，T-bone、Porterhouse 也在这段；煎烤牛排的最佳部位。', t:5, m:4, fill:'#EE9078', p:gUS.cell(2, 3, 60, 222), lx:512, ly:142, fs:16 },
+        { k:'tenderloin', n:'里脊', sub:'Tenderloin', a:'Tenderloin · Filet Mignon', map:'≈ 中国里脊（菲力）· 日本 ヒレ · 澳洲 Tenderloin', d:'Short Loin 内侧的腰大肌，全牛最嫩；菲力牛排、威灵顿、Filet Mignon。', t:5, m:1, fill:'#F6C28B', p:gUS.cell(2, 3, 222, 260), lx:512, ly:238, fs:12.5 },
+        { k:'flank', n:'腹肉', sub:'Flank', a:'Flank · Flank Steak', map:'≈ 中国牛腩后段、腹肉 · 日本 ともバラ · 澳洲 Thin Flank', d:'腹下侧的扁平肌肉，纤维粗、肉味浓；必须逆纹切薄片快炒，或腌成 Fajita、London Broil 再烤。', t:3, m:3, fill:'#C27C5A', p:gUS.cell(2, 3, 260, 360), lx:508, ly:314, fs:15 },
+        { k:'sirloin', n:'腰骶部', sub:'Sirloin', a:'Sirloin · Top Sirloin / Tri-tip', map:'≈ 中国臀肉上方、里脊尾 · 日本 ランプ · 澳洲 Rump', d:'Short Loin 之后的臀部上方，嫩度仅次于菲力、纽约客；Top Sirloin 牛排，Bottom Sirloin 的 Tri-tip 适合碳烤。', t:4, m:3, fill:'#B97A63', p:gUS.cell(3, 'R', 60, 212), lx:690, ly:140, fs:16 },
+        { k:'round', n:'后腿', sub:'Round', a:'Round · Top / Bottom / Eye of Round + Sirloin Tip', map:'≈ 中国牛霖＋米龙＋大小黄瓜条 · 日本 内もも／外もも／シンタマ · 澳洲 Topside / Silverside / Knuckle', d:'后腿大块瘦肉，油花少、煮过头容易柴；Roast Beef 低温烤肉、炖卤、切薄片快炒、做牛肉干。', t:2, m:1, fill:'#E0A47C', p:gUS.cell(3, 'R', 212, 360), lx:690, ly:296, fs:16 },
+        { k:'foreshank', n:'前腱', sub:'Foreshank', a:'Foreshank · Shank', map:'≈ 中国牛前腱 · 日本 スネ', d:'前腿小腿，筋多胶质重；长时间炖煮、做汤底，Osso Buco 常用带骨小牛腱。', t:2, m:1, fill:'#B88E72', p:gUS.rect(118, 430, 360, 560), lx:292, ly:440, fs:14 },
+        { k:'hindshank', n:'后腱', sub:'Hindshank', a:'Hindshank · Shank', map:'≈ 中国牛后腱 · 日本 スネ', d:'后腿小腿，胶质足、炖卤皆宜；切片就是卤牛展。', t:2, m:1, fill:'#B88E72', p:gUS.rect(560, 800, 360, 560), lx:722, ly:440, fs:14 }
+      ]
+    },
+    {
+      id:'jp', label:'日本', std:'JMGA 牛肉部分肉规格', stdShort:'部分肉规格',
+      note:'かた・ロース・バラ・モモ 四大块再细分',
+      defaultKey:'ribloin', geo:gJP,
+      regions:[
+        { k:'neck', n:'ネック', sub:'Neck', a:'Neck · 牛颈', map:'≈ 中国脖肉 · 美国 Chuck 前段', d:'脂肪少、纤维粗、肉味浓；适合炖菜、咖喱、汤底和绞肉。', t:2, m:1, fill:'#D8A15E', p:gJP.cell('L', 0, 60, 560), lx:166, ly:178, fs:14 },
+        { k:'katarosu', n:'肩ロース', sub:'Kata Rosu', a:'Kata Rosu · 肩里脊', map:'≈ 中国上脑 · 美国 Chuck Eye · 澳洲 Chuck', d:'肩背交界，霜降与赤身比例均衡，柔嫩带脂香；涮锅、寿喜烧、烧肉都很受欢迎。', t:3, m:4, fill:'#E9A23B', p:gJP.cell(0, 1, 60, 182), lx:258, ly:130, fs:14.5 },
+        { k:'kata', n:'かた', sub:'Kata', a:'Kata · 肩', map:'≈ 中国肩肉、辣椒条、板腱 · 美国 Chuck', d:'肩胛周围，赤身为主、筋膜多；炖物、咖喱、绞肉。烧肉店里的稀有部位「ミスジ」（板腱）就从这里取出。', t:2, m:2, fill:'#CF8B62', p:gJP.cell(0, 1, 182, 272), lx:254, ly:222, fs:14 },
+        { k:'katabara', n:'肩バラ', sub:'Kata Bara', a:'Kata Bara · 前バラ / 三角バラ', map:'≈ 中国胸肉、牛腩前段 · 美国 Brisket', d:'前胸肋腹，肥瘦层次分明；寿喜烧、涮锅常切薄片，前バラ霜降多、三角バラ适合烧肉。', t:3, m:4, fill:'#F1C27D', p:gJP.cell(0, 1, 272, 360), lx:248, ly:310, fs:13.5 },
+        { k:'ribloin', n:'リブロース', sub:'Rib Loin', a:'Rib Loin · 肋脊里脊', map:'≈ 中国眼肉 · 美国 Rib（Ribeye）· 澳洲 Cube Roll', d:'肋骨两侧最厚的一段里脊，霜降丰富、肉质细嫩；牛排、寿喜烧、烤牛肉（ローストビーフ）都合适。', t:5, m:5, fill:'#E4635B', p:gJP.cell(1, 2, 60, 218), lx:366, ly:150, fs:15 },
+        { k:'bara', n:'バラ', sub:'Bara', a:'Bara · 肋腹（中バラ / 外バラ）', map:'≈ 中国牛腩、肋条 · 美国 Short Plate / Flank', d:'肋骨下方到腹部的层次肉，油花多、耐烤；烧肉定番カルビ，也拿来炖煮，外バラ脂肪更多。', t:3, m:4, fill:'#D29B7F', p:gJP.cell(1, 2, 218, 360), lx:364, ly:298, fs:15.5 },
+        { k:'sirloin', n:'サーロイン', sub:'Sirloin', a:'Sirloin · 腰脊里脊', map:'≈ 中国外脊（西冷）· 美国 Short Loin 的 Strip Loin · 澳洲 Striploin', d:'腰背部的背最长肌，纹理细、带适度霜降；牛排首选，也常切薄片涮锅、寿喜烧。', t:5, m:4, fill:'#EE9078', p:gJP.cell(2, 3, 60, 212), lx:510, ly:140, fs:14.5 },
+        { k:'hire', n:'ヒレ', sub:'Hire', a:'Hire / Fillet · 菲力', map:'≈ 中国里脊 · 美国 Tenderloin · 澳洲 Eye Fillet', d:'肋骨内侧的腰大肌，一头牛只有约 3%，最柔嫩、脂肪最少；菲力牛排、炸牛カツ。', t:5, m:1, fill:'#F6C28B', p:gJP.cell(2, 3, 212, 252), lx:510, ly:228, fs:12.5 },
+        { k:'tomobara', n:'ともバラ', sub:'Tomo Bara', a:'Tomo Bara · 友バラ（后肋腹）', map:'≈ 中国牛腩后段、腹肉 · 美国 Flank', d:'腹部下段，脂肪多、肉味浓厚；烧肉、炖物都行。', t:3, m:4, fill:'#C27C5A', p:gJP.cell(2, 3, 252, 360), lx:506, ly:312, fs:14.5 },
+        { k:'ramp', n:'ランプ', sub:'Ramp', a:'Ramp · 臀', map:'≈ 中国臀肉 · 美国 Top Sirloin · 澳洲 Rump', d:'腰到臀部的大块赤身，柔软多汁、油脂适中；牛排、烤牛肉、烧肉。', t:4, m:3, fill:'#B97A63', p:gJP.cell(3, 'R', 60, 205), lx:688, ly:138, fs:15 },
+        { k:'shintama', n:'シンタマ', sub:'Shin-Tama', a:'Shin-Tama · 芯玉', map:'≈ 中国牛霖（膝圆）· 美国 Sirloin Tip / Knuckle · 澳洲 Knuckle', d:'后腿内侧靠上的圆形肉，赤身带细霜降；低温烤牛肉、牛排、たたき。', t:3, m:2, fill:'#E0A47C', p:gJP.cell(3, 4, 205, 360), lx:632, ly:284, fs:13.5 },
+        { k:'uchimomo', n:'内もも', sub:'Uchi-Momo', a:'Uchi-Momo · 内腿', map:'≈ 中国米龙 · 美国 Top Round · 澳洲 Topside', d:'后腿内侧，牛肉里脂肪最少的部位之一；涮锅、寿喜烧、烤牛肉。', t:3, m:1, fill:'#CF8F6B', p:gJP.cell(4, 'R', 205, 290), lx:728, ly:244, fs:14 },
+        { k:'sotomomo', n:'外もも', sub:'Soto-Momo', a:'Soto-Momo · 外腿', map:'≈ 中国大黄瓜条 · 美国 Bottom Round · 澳洲 Silverside', d:'后腿外侧，纤维稍粗、偏硬但肉味足；炖煮、卤、薄切炒。', t:2, m:1, fill:'#C27C5A', p:gJP.cell(4, 'R', 290, 360), lx:726, ly:324, fs:14 },
+        { k:'sune', n:'スネ', sub:'Sune', a:'Sune · 腱（前後のスネ）', map:'≈ 中国牛前腱、牛后腱 · 美国 Shank', d:'四条小腿，筋多、胶质丰富；炖到软糯，或切片做牛すじ煮込み。', t:2, m:1, fill:'#B88E72', p:gJP.rect(118, 905, 360, 560), lx:296, ly:438, fs:14 }
+      ]
+    },
+    {
+      id:'au', label:'澳大利亚', std:'AUS-MEAT', stdShort:'AUS-MEAT',
+      note:'每个 cut 有统一编号，餐饮与出口通用',
+      defaultKey:'cuberoll', geo:gAU,
+      regions:[
+        { k:'chuck', n:'Chuck', sub:'肩胛', a:'Chuck · 肩胛，含 Blade / Oyster Blade', map:'≈ 中国上脑＋肩肉＋部分脖肉 · 美国 Chuck · 日本 肩ロース／かた', d:'肩部到颈后，油花与筋膜并存；慢烤、炖、绞肉。Oyster Blade（板腱）和 Flat Iron 牛排也出自这里。', t:2, m:2, fill:'#CF8B62', p:gAU.cell('L', 1, 60, 245), lx:256, ly:158, fs:15.5 },
+        { k:'brisket', n:'Brisket', sub:'牛胸', a:'Brisket · 牛胸（Point / Navel）', map:'≈ 中国胸肉 · 美国 Brisket · 日本 肩バラ', d:'胸前肥瘦分层，胶原丰富；澳式 BBQ 烟熏牛胸、corned beef、慢炖。', t:3, m:3, fill:'#F1C27D', p:gAU.cell('L', 1, 245, 360), lx:248, ly:310, fs:14.5 },
+        { k:'cuberoll', n:'Cube Roll', sub:'肉眼排', a:'Cube Roll · 零售称 Scotch Fillet', map:'≈ 中国眼肉 · 美国 Ribeye Roll · 日本 リブロース', d:'肋间的背最长肌，油花漂亮、柔嫩多汁；Scotch Fillet 牛排，或整条低温烤。', t:5, m:5, fill:'#E4635B', p:gAU.cell(1, 2, 60, 220), lx:366, ly:150, fs:16 },
+        { k:'striploin', n:'Striploin', sub:'西冷', a:'Striploin · 零售也叫 Sirloin / NY Strip', map:'≈ 中国外脊（西冷）· 美国 Strip Loin · 日本 サーロイン', d:'腰背长条里脊，一侧带盖肉；煎牛排、BBQ，带骨切法可做 T-bone。', t:5, m:4, fill:'#EE9078', p:gAU.cell(2, 3, 60, 212), lx:510, ly:142, fs:15.5 },
+        { k:'tenderloin', n:'Tenderloin', sub:'菲力', a:'Tenderloin · 又叫 Eye Fillet', map:'≈ 中国里脊 · 美国 Tenderloin · 日本 ヒレ', d:'全牛最嫩、油花最少；厚切菲力牛排、整条 Eye Fillet 烤。', t:5, m:1, fill:'#F6C28B', p:gAU.cell(2, 3, 212, 252), lx:510, ly:228, fs:13 },
+        { k:'thinflank', n:'Thin Flank', sub:'腹腩', a:'Thin Flank / Flank · 腹腩、牛腹肉', map:'≈ 中国牛腩、腹肉 · 美国 Flank / Short Plate · 日本 ともバラ／バラ', d:'腹部薄层肉，纤维较粗、肉味浓；腌后快烤切片（Flank Steak），也适合炖煮。', t:3, m:3, fill:'#D29B7F', p:gAU.step(1, 2, 3, 220, 252, 360), lx:468, ly:308, fs:15 },
+        { k:'rump', n:'Rump', sub:'臀', a:'Rump · 臀（Rump Steak）', map:'≈ 中国臀肉 · 美国 Sirloin / Rump · 日本 ランプ', d:'臀上部，澳洲人最爱的 Rump Steak：肉味足、有嚼劲；BBQ、煎、烤。', t:4, m:3, fill:'#B97A63', p:gAU.cell(3, 'R', 60, 205), lx:688, ly:140, fs:15.5 },
+        { k:'knuckle', n:'Knuckle', sub:'膝圆', a:'Knuckle · 膝圆（含 Eye of Knuckle）', map:'≈ 中国牛霖 · 美国 Sirloin Tip · 日本 シンタマ', d:'后腿膝部，瘦而嫩；切厚片煎、烤肉串、做 medallion。', t:3, m:2, fill:'#E0A47C', p:gAU.cell(3, 4, 205, 360), lx:632, ly:284, fs:14.5 },
+        { k:'topside', n:'Topside', sub:'米龙', a:'Topside · 米龙（后腿内侧）', map:'≈ 中国米龙 · 美国 Top Round · 日本 内もも', d:'后腿内侧大块瘦肉；Roast Beef、薄切肉盘、低温慢烤。', t:3, m:1, fill:'#CF8F6B', p:gAU.cell(4, 'R', 205, 290), lx:728, ly:244, fs:14.5 },
+        { k:'silverside', n:'Silverside', sub:'外腿', a:'Silverside / Outside Flat · 银皮外侧肉', map:'≈ 中国大黄瓜条 · 美国 Bottom Round · 日本 外もも', d:'后腿外侧，表面带一层银皮；澳洲常见的 Corned Silverside（腌牛肉）就来自这里。', t:2, m:1, fill:'#C27C5A', p:gAU.cell(4, 'R', 290, 360), lx:726, ly:328, fs:13.5 },
+        { k:'shinshank', n:'Shin-Shank', sub:'腱子', a:'Shin-Shank · 腱子', map:'≈ 中国牛腱 · 美国 Shank · 日本 スネ', d:'前后小腿，胶质足；慢炖、汤底、Osso Buco。', t:2, m:1, fill:'#B88E72', p:gAU.rect(118, 905, 360, 560), lx:297, ly:440, fs:14 }
+      ]
+    },
+    {
+      id:'br', label:'巴西', std:'MAPA · ABIEC', stdShort:'MAPA',
+      note:'前躯 / 后躯 / 肋排三分，葡语命名，出口用 ABIEC 编码',
+      defaultKey:'picanha', geo:gBR,
+      regions:[
+        { k:'pescoco', n:'Pescoço', sub:'颈肉', a:'Pescoço · 牛颈', map:'≈ 中国脖肉 · 美国 Chuck 前段 · 日本 ネック', d:'颈部瘦肉夹着细筋，纤维偏粗、肉味足；炖汤、咖喱、慢炖、绞肉。', t:2, m:1, fill:'#D8A15E', p:gBR.cell('L', 0, 60, 560), lx:167, ly:176, fs:12 },
+        { k:'cupim', n:'Cupim', sub:'瘤牛峰', a:'Cupim · 牛驼峰（瘤牛专有）', map:'≈ 中国标准里无这一块 · 美国 无对应（Chuck 上缘）· 日本 无对应', d:'只有瘤牛（内洛尔 Nelore 等）肩背上才有的驼峰，脂肪与胶原极多，炖到酥烂或慢烤；巴西烤肉店招牌，普通安格斯牛没有。ABIEC 编码 108。', t:2, m:5, fill:'#E9A23B', p:gBR.cell(0, 1, 60, 150), lx:259, ly:126, fs:13 },
+        { k:'acem', n:'Acém', sub:'肩肉 · 前腿', a:'Acém · 肩颈大块，含 Pá、Peixinho、Raquete', map:'≈ 中国上脑＋肩肉＋辣椒条＋部分脖肉 · 美国 Chuck · 日本 肩ロース／かた · 澳洲 Chuck', d:'前躯肩颈的大块，瘦中带筋、肉味浓；炖肉、黑豆炖肉（feijoada）、绞肉、慢炖都行。板腱（Raquete）和辣椒条（Peixinho）都包含在这块里。ABIEC 编码 104。', t:2, m:2, fill:'#CF8B62', p:gBR.cell(0, 1, 150, 285), lx:257, ly:210, fs:14.5 },
+        { k:'peito', n:'Peito', sub:'牛胸肉', a:'Peito · 前胸（含 Ponta de agulha）', map:'≈ 中国胸肉 · 美国 Brisket · 日本 肩バラ · 澳洲 Brisket', d:'胸前肥瘦分层、胶原多；慢烤、烟熏、炖煮都合适。巴西烤肉里常整块慢烤再切片，也会连肋排一起切（Ponta de agulha）。ABIEC 编码 105。', t:3, m:3, fill:'#F1C27D', p:gBR.cell(0, 1, 285, 360), lx:254, ly:330, fs:14 },
+        { k:'filedecostela', n:'Filé de Costela', sub:'眼肉', a:'Filé de Costela · Rib Eye（肋眼 / 肉眼）', map:'≈ 中国眼肉 · 美国 Ribeye Roll · 日本 リブロース · 澳洲 Cube Roll', d:'第 6–12 肋的背最长肌，霜降好、肉汁多；切厚片就是巴西牛排里的 Rib Eye，也能连油边整条烤。ABIEC 编码 59–61。', t:5, m:5, fill:'#E4635B', p:gBR.cell(1, 2, 60, 212), lx:374, ly:138, fs:12.5 },
+        { k:'costela', n:'Costela', sub:'肋排 · 牛小排', a:'Costela · 带骨肋排、Costelinha', map:'≈ 中国牛腩、肋条 · 美国 Short Ribs / Short Plate · 日本 バラ', d:'第 5–13 肋一带的带骨肋排，巴西烤肉的主食：整排架在炭火上慢烤再切块。去骨切小方块就是「牛小排」，带骨横切就是牛仔骨。分前肋（Costela do Dianteiro）和后肋（Costela do Traseiro）。ABIEC 编码 107 等。', t:2, m:4, fill:'#D29B7F', p:gBR.cell(1, 2, 212, 360), lx:371, ly:284, fs:14.5 },
+        { k:'contrafile', n:'Contrafilé', sub:'西冷 · 外脊', a:'Contrafilé · Striploin（一侧带油边）', map:'≈ 中国外脊（西冷）· 美国 Strip Loin / NY Strip · 日本 サーロイン · 澳洲 Striploin', d:'后腰的背最长肌，一侧带油边和盖肉；整条叫 Contrafilé com cordão，修干净叫 PAD Striploin。做牛排（Bife）和烤肉。ABIEC 编码 54–58。', t:4, m:3, fill:'#EE9078', p:gBR.cell(2, 3, 60, 212), lx:513, ly:138, fs:14.5 },
+        { k:'filemignon', n:'Filé Mignon', sub:'菲力', a:'Filé Mignon · 里脊、牛柳', map:'≈ 中国里脊 · 美国 Tenderloin · 日本 ヒレ · 澳洲 Tenderloin', d:'腰内侧的腰大肌，全牛最嫩、脂肪最少；菲力牛排、整条烤（Filé ao forno）、Bife à cavalo（菲力配煎蛋）。ABIEC 编码 50–52。', t:5, m:1, fill:'#F6C28B', p:gBR.cell(2, 3, 212, 252), lx:513, ly:236, fs:11 },
+        { k:'fraldinha', n:'Fraldinha', sub:'腹肉 · 裙肉', a:'Fraldinha · 腹胁盖肉（flap）；Flank Steak 叫 Bife do Vazio', map:'≈ 中国牛腩后段、腹肉 · 美国 Flank / Bavette · 日本 ともバラ · 澳洲 Thin Flank', d:'腹壁的薄层肌肉，纤维粗、肉味浓；整块腌后快烤、逆纹切薄片，或炖煮。注意巴西市场上 Fraldinha 多指腹胁 flap，纯 Flank Steak 叫 Bife do Vazio。ABIEC 编码 92。', t:3, m:3, fill:'#C27C5A', p:gBR.cell(2, 3, 252, 360), lx:510, ly:300, fs:13.5 },
+        { k:'picanha', n:'Picanha', sub:'臀腰盖肉', a:'Picanha · Rump Cap / 臀腰肉盖', map:'≈ 中国臀肉最上层的盖肉（国标未单列）· 美国 Top Sirloin Cap / Coulotte · 日本 ランプ上 · 澳洲 Rump Cap', d:'臀部最上面一块盖肉，一层厚油边盖着瘦肉；巴西烤肉的灵魂——整块叉在烤叉上炭烤，再逆纹切片，也可以切厚片煎。ABIEC 编码 68。', t:4, m:4, fill:'#A8553D', p:gBR.cell(3, 'R', 60, 150), lx:690, ly:125, fs:14.5 },
+        { k:'alcatra', n:'Alcatra', sub:'臀肉芯', a:'Alcatra · 臀肉（Miolo / Coração da Alcatra）', map:'≈ 中国臀肉上部 · 美国 Top Sirloin（Rump Heart）· 日本 ランプ · 澳洲 Rump', d:'臀部中心那块，巴西人常整块（Alcatra completa）买回去烤或炖；把 Picanha、Maminha 分出去后剩下的就是 Miolo/Alcatra。ABIEC 编码 63–66。', t:4, m:3, fill:'#B97A63', p:gBR.cell(3, 4, 150, 215), lx:634, ly:180, fs:14 },
+        { k:'maminha', n:'Maminha', sub:'尾臀肉', a:'Maminha da Alcatra · Tri-tip 同源', map:'≈ 中国臀肉下缘 · 美国 Tri-tip（Bottom Sirloin）· 日本 ランプ下部 · 澳洲 Tri-tip', d:'臀腰下缘的三角块，瘦而嫩、油花不多；整块烤后逆纹切片最好，是巴西烤肉里的「嫩肉区」。ABIEC 编码 69–70。', t:4, m:2, fill:'#C98B70', p:gBR.cell(4, 'R', 150, 215), lx:731, ly:180, fs:14 },
+        { k:'patinho', n:'Patinho', sub:'牛霖 · 膝圆', a:'Patinho · Knuckle / 和尚头', map:'≈ 中国牛霖（膝圆）· 美国 Sirloin Tip · 日本 シンタマ · 澳洲 Knuckle', d:'后腿膝盖前的股四头肌，纯瘦、几乎无油花；切薄片煎、烤肉串、炖煮、做牛肉条（estrogonofe）。ABIEC 编码 86。', t:3, m:1, fill:'#E0A47C', p:gBR.cell(3, 4, 215, 360), lx:631, ly:286, fs:14 },
+        { k:'coxaomole', n:'Coxão Mole', sub:'米龙 · 针扒', a:'Coxão Mole · Topside / Inside Round', map:'≈ 中国米龙 · 美国 Top Round · 日本 内もも · 澳洲 Topside', d:'后腿内侧大块瘦肉、纤维细；做 roast beef、薄切快炒、Bife à role（肉卷）、牛肉干。ABIEC 编码 71–75。', t:3, m:1, fill:'#CF8F6B', p:gBR.cell(4, 'R', 215, 285), lx:731, ly:247, fs:12 },
+        { k:'coxaoduro', n:'Coxão Duro', sub:'大黄瓜条', a:'Coxão Duro · Silverside / Outside Flat · 烩扒（常连 Lagarto 一起卖）', map:'≈ 中国大黄瓜条（小黄瓜条 Lagarto 同在这片）· 美国 Bottom Round / Eye of Round · 日本 外もも · 澳洲 Outside Flat / Silverside', d:'后腿外侧，表面带银皮，纤维较粗；整块叫 Coxão Duro com Lagarto（连着眼肉芯 Lagarto/Eye Round）。炖、慢烤、手撕牛肉干。ABIEC 编码 76–81，Lagarto 82–85。', t:2, m:1, fill:'#C27C5A', p:gBR.cell(4, 'R', 285, 360), lx:729, ly:323, fs:11.5 },
+      ]
+    },
+    {
+      id:'ru', label:'俄罗斯', std:'ГОСТ 31797-2012', stdShort:'ГОСТ 31797',
+      note:'《Мясо. Разделка говядины на отрубы》· 俄语传统部位名：肩胛 / 背 / 腰 / 胸腹 / 臀腿',
+      defaultKey:'tolstyy', geo:gRU,
+      regions:[
+        { k:'sheya', n:'Шея', sub:'颈 · 脖肉', a:'Шея · шейная часть', map:'≈ 中国脖肉 · 美国 Chuck 前段（Neck）· 日本 ネック', d:'颈部活动多，瘦肉夹细筋、肉味足；俄式常整块慢炖、熬红菜汤（борщ）汤底、绞馅做肉饼和饺子。', t:2, m:1, fill:'#D8A15E', p:gRU.cell('L', 0, 60, 560), lx:166, ly:206, fs:14 },
+        { k:'lopatka', n:'Лопатка', sub:'肩胛 · 肩肉', a:'Лопатка · лопаточная часть', map:'≈ 中国肩肉（含板腱）＋上脑前段 · 美国 Chuck · 日本 かた', d:'肩胛骨周围的肌肉，瘦中带筋、肉味浓；俄式切块炖（гуляш）、煮汤、绞肉，也可整块焖烤。', t:2, m:2, fill:'#CF8B62', p:gRU.cell(0, 1, 60, 218), lx:258, ly:128, fs:14.5 },
+        { k:'podplech', n:'Подплечный', sub:'край · 胸肩边', a:'Подплечный край · 肩胛下缘', map:'≈ 中国上脑下缘 / 肩肉前下 · 美国 Chuck 下缘 · 日本 肩バラ 一带', d:'肩胛骨下缘靠胸的一段扁肉，肥瘦夹层、筋膜较多；适合慢炖、焖煮、煮汤，也常切块腌了做俄式烤肉串（шашлык）。', t:2, m:3, fill:'#E2A177', p:gRU.cell(0, 1, 218, 292), lx:252, ly:256, fs:10.5 },
+        { k:'grudinka', n:'Грудинка', sub:'胸肉 · 牛胸', a:'Грудинка · грудной отруб', map:'≈ 中国胸肉 · 美国 Brisket · 日本 肩バラ / ブリスケット · 澳洲 Brisket', d:'前胸肥瘦分层、带软骨和筋膜，脂肪足；俄式炖汤、焖煮、腌成咸牛胸（солонина）或烟熏。', t:3, m:4, fill:'#F1C27D', p:gRU.cell(0, 1, 292, 360), lx:250, ly:330, fs:13 },
+        { k:'tolstyy', n:'Толстый край', sub:'厚边 · 肋背 ≈ 眼肉', a:'Толстый край · спинная часть（厚边 · 背肋）', map:'≈ 中国眼肉（含上脑后段）· 美国 Rib / Ribeye · 日本 リブロース · 澳洲 Cube Roll', d:'第 6–13 肋的背脊肉，油花好、肉汁多；带骨整排烤就是俄式的「толстый край」，去骨切片就是俄版肉眼牛排。', t:5, m:5, fill:'#E4635B', p:gRU.cell(1, 2, 60, 252), lx:374, ly:150, fs:15 },
+        { k:'tonkiy', n:'Тонкий край', sub:'薄边 · 腰背 ≈ 西冷', a:'Тонкий край · поясничная часть（薄边 · 腰背）', map:'≈ 中国外脊（西冷）· 美国 Strip Loin / NY Strip · 日本 サーロイン · 澳洲 Striploin', d:'腰背那条背最长肌，比里脊有嚼劲、油边少；带骨切叫「тонкий край」，去骨就是俄版西冷（стриплойн）牛排。', t:4, m:3, fill:'#EE9078', p:gRU.cell(2, 3, 60, 212), lx:510, ly:132, fs:14.5 },
+        { k:'vyrezka', n:'Вырезка', sub:'里脊 · 菲力', a:'Вырезка · 腰大肌', map:'≈ 中国里脊（菲力）· 美国 Tenderloin / Filet Mignon · 日本 ヒレ · 澳洲 Tenderloin', d:'腰内侧的腰大肌，全牛最嫩、脂肪最少；俄式做 медальоны（里脊小圆排）、煎里脊牛排，也是高档烤肉的主力。', t:5, m:1, fill:'#F6C28B', p:gRU.cell(2, 3, 212, 252), lx:510, ly:231, fs:12 },
+        { k:'pashina', n:'Пашина', sub:'腹肉 · 牛腩', a:'Пашина · 腹胁', map:'≈ 中国牛腩（腹肉）· 美国 Flank / Thin Flank · 日本 ともバラ · 澳洲 Thin Flank', d:'腹壁的薄层肉，纤维粗、带筋膜；俄式做肉卷（рулет）、焖菜、煮汤，也可腌后烤。', t:2, m:3, fill:'#D29B7F', p:gRU.cell(1, 3, 252, 360), lx:448, ly:302, fs:15 },
+        { k:'kostrets', n:'Кострец', sub:'臀肉 · 臀尖', a:'Кострец · 尾臀（骶骨附近）', map:'≈ 中国臀肉 · 美国 Rump / Top Sirloin 后段 · 日本 ランプ · 澳洲 Rump', d:'后腿最上端、靠骶骨那块，瘦中带油筋、肉味浓；俄式整块焖烤、烟熏，或切块炖。', t:4, m:2, fill:'#B97A63', p:gRU.cell(3, 'R', 60, 170), lx:684, ly:141, fs:14 },
+        { k:'okovalok', n:'Оковалок', sub:'臀腰外段', a:'Оковалок · 臀腿外侧', map:'≈ 中国臀肉下段 / 大黄瓜条上段 · 美国 Sirloin / Bottom Round 一带 · 日本 ランプ・外もも', d:'后腿外侧靠髋骨的那块，瘦肉厚、纤维略粗；俄式做焖牛肉、烤肉、绞肉，也可整块腌后烤再切片。', t:3, m:1, fill:'#C98B70', p:gRU.cell(3, 4, 170, 360), lx:634, ly:286, fs:14 },
+        { k:'oguzok', n:'Огузок', sub:'针扒 · 米龙', a:'Огузок · 大腿内侧（针扒）', map:'≈ 中国米龙（针扒）· 美国 Top Round · 日本 内もも · 澳洲 Topside', d:'后腿内侧大块瘦肉、纤维细；俄式做酱卤、焖肉、切丝炒，也常绞肉做饺子馅、肉饼。', t:3, m:1, fill:'#CF8F6B', p:gRU.cell(4, 'R', 170, 360), lx:731, ly:286, fs:14.5 },
+        { k:'golyashka_b', n:'Голяшка', sub:'后腱 · 小腿', a:'Голяшка задняя', map:'≈ 中国牛后腱 · 美国 Hindshank · 日本 スネ（後）', d:'后腿小腿，筋多胶质足；俄式熬 холодец（肉冻）、炖汤，焖牛膝（оссобуко）也用小腿一带。', t:2, m:1, fill:'#B88E72', p:gRU.rect(560, 800, 360, 560), lx:722, ly:418, fs:13.5 },
+        { k:'golyashka_a', n:'Голяшка', sub:'前腱 · 小腿', a:'Голяшка передняя', map:'≈ 中国牛前腱 · 美国 Foreshank · 日本 スネ（前）', d:'前腿小腿，筋比后腱细一些；俄式炖汤、做肉冻、焖煮。', t:2, m:1, fill:'#C29A7E', p:gRU.rect(118, 430, 360, 560), lx:292, ly:418, fs:13.5 }
+      ]
+    }
+  ];
+
+  /* ---------- DOM ---------- */
+  var tabsEl = document.getElementById('tabs');
+  var cutsG = document.getElementById('cuts');
+  var labelsG = document.getElementById('labels');
+  var stdName = document.getElementById('stdName');
+  var stdNote = document.getElementById('stdNote');
+  var infoMode = document.getElementById('infoMode');
+  var infoName = document.getElementById('infoName');
+  var infoAlt = document.getElementById('infoAlt');
+  var infoMap = document.getElementById('infoMap');
+  var infoDesc = document.getElementById('infoDesc');
+  var mT = document.getElementById('mT');
+  var mM = document.getElementById('mM');
+
+  var cur = 0, selKey = null;
+
+  function pts(poly){
+    return poly.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  }
+
+  function buildTabs(){
+    tabsEl.innerHTML = MODES.map(function(m, i){
+      return '<button type="button" class="tab" data-i="' + i + '"><b>' + m.label + '</b><small>' + m.stdShort + '</small></button>';
+    }).join('');
+  }
+
+  function dotBar(n){
+    var s = '';
+    for (var i = 0; i < 5; i++) s += i < n ? '●' : '○';
+    return s;
+  }
+
+  function showInfo(r, m){
+    infoMode.textContent = m.label + ' · ' + m.std;
+    infoName.textContent = r.n;
+    infoAlt.textContent = r.a;
+    infoMap.textContent = r.map;
+    infoDesc.textContent = r.d;
+    mT.textContent = dotBar(r.t);
+    mM.textContent = dotBar(r.m);
+  }
+
+  function select(k){
+    var m = MODES[cur];
+    var hit = null;
+    m.regions.forEach(function(r){
+      if (!r._el) return;
+      if (r.k === k){ hit = r; r._el.classList.add('active'); cutsG.appendChild(r._el); }
+      else r._el.classList.remove('active');
+    });
+    if (!hit) hit = m.regions[0];
+    selKey = hit.k;
+    showInfo(hit, m);
+  }
+
+  function render(){
+    var m = MODES[cur];
+    cutsG.innerHTML = '';
+    labelsG.innerHTML = '';
+    m.regions.forEach(function(r){
+      r._el = null;
+      var el = document.createElementNS(NS, 'polygon');
+      el.setAttribute('points', pts(r.p));
+      el.setAttribute('fill', r.fill);
+      el.setAttribute('class', 'cut');
+      el.setAttribute('data-k', r.k);
+      cutsG.appendChild(el);
+      r._el = el;
+
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', r.lx);
+      t.setAttribute('y', r.ly);
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('class', 'lbl');
+      var main = document.createElementNS(NS, 'tspan');
+      main.setAttribute('font-size', r.fs || 15);
+      main.textContent = r.n;
+      t.appendChild(main);
+      if (r.sub){
+        var s = document.createElementNS(NS, 'tspan');
+        s.setAttribute('x', r.lx);
+        s.setAttribute('dy', r.fs ? Math.round(r.fs * 0.94) : 14);
+        s.setAttribute('class', 'sub');
+        s.textContent = r.sub;
+        t.appendChild(s);
+      }
+      labelsG.appendChild(t);
+    });
+
+    // 标签层级在色块之上，但点击穿透到色块（CSS pointer-events:none）
+    stdName.textContent = m.label + ' · ' + m.std;
+    stdNote.textContent = m.note;
+    var tabs = tabsEl.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', i === cur);
+    document.title = '牛肉部位图 · ' + m.label + '分割 · 各国对照';
+    select(m.defaultKey || m.regions[0].k);
+  }
+
+  tabsEl.addEventListener('click', function(e){
+    var b = e.target.closest('.tab');
+    if (!b) return;
+    var i = Number(b.dataset.i);
+    if (i === cur) return;
+    cur = i;
+    render();
+  });
+
+  function pickFromEvent(e){
+    var el = e.target;
+    if (el && el.getAttribute && el.getAttribute('data-k')) select(el.getAttribute('data-k'));
+  }
+  cutsG.addEventListener('click', pickFromEvent);
+  cutsG.addEventListener('mouseover', function(e){
+    var el = e.target;
+    if (el && el.getAttribute && el.getAttribute('data-k') && el.getAttribute('data-k') !== selKey){
+      el.style.filter = 'brightness(1.08) saturate(1.08)';
+    }
+  });
+  cutsG.addEventListener('mouseout', function(e){
+    var el = e.target;
+    if (el && el.style) el.style.filter = '';
+  });
+
+  buildTabs();
+  render();
+})();
+</script>
+</body>
+</html>

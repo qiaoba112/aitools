@@ -105,6 +105,11 @@
     border-radius:20px;padding:2px 9px;letter-spacing:.3px;
   }
   .tag.net{color:#9a5b0c;background:#fbf1e2}
+  .beta{
+    font-size:10.5px;font-weight:600;letter-spacing:.3px;line-height:1.6;
+    color:#5b3fb3;background:#efeafc;border:1px solid #dcd0f7;
+    border-radius:999px;padding:1px 8px;white-space:nowrap;margin-left:-4px;
+  }
   .meta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 
   .none{
@@ -163,6 +168,13 @@
 
   // 新增工具：往这里加一行即可（href 是文件名，tag 是分类，size/date 仅用于展示）
   var TOOLS = [
+    {
+      name:'牛肉部位图', file:'牛肉部位图.html', tag:'参考',
+      desc:'整牛部位交互示意图：点色块看口感与做法，可切换中国 / 美国 / 日本 / 澳大利亚 / 巴西 / 俄罗斯（ГОСТ 31797-2012）分割标准，附 13 行各国叫法对照表（含巴西葡语名与 ABIEC 编码、俄语传统部位名）、眼肉/西冷/黄瓜条/牛小排叫法核对、大米龙与小米龙专条（含阿根廷叫法）、翼板肉专条（区分俄牛「上脑边 Chuck Flap」与台湾「板腱 Top Blade」）、潮汕火锅吊龙/匙仁/五花趾对照国标，以及各国等级体系说明（含俄罗斯肥度分级）。',
+      size:'68 KB', date:'2026-12-27', beta:true,
+      icon:'<path d="M4.5 6.5 7 9.5M19.5 6.5 17 9.5"/><path d="M7 10c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5c0 4.2-2.2 8.5-5 8.5s-5-4.3-5-8.5z"/><circle cx="9.6" cy="12.4" r=".9"/><circle cx="14.4" cy="12.4" r=".9"/>',
+      keys:'牛肉 部位图 部位 分割 牛排 眼肉 西冷 里脊 菲力 牛腩 牛腱 黄瓜条 牛小排 对照 美国 usda 日本 和牛 a5 澳洲 aus-meat 巴西 picanha 臀腰肉 acem costela 等级 科普 菜市场 买肉 潮汕 火锅 吊龙 匙仁 匙柄 五花趾 脖仁 胸口朥 大米龙 小米龙 烩扒 针扒 鲤鱼管 米龙 牛霖 knuckle topside outside-flat eye-round 俄罗斯 俄语 gost 31797 厚边 薄边 толстый тонкий край вырезка огузок кострец оковалок пашина грудинка 翼板肉 上脑边 板腱 flat iron chuck flap top blade 羽下肉'
+    },
     {
       name:'小说阅读器', file:'小说阅读器.html', tag:'文档',
       desc:'导入 txt 自动识别 GBK / UTF-8 并切分章节，可拖拽、跳章、调字号、换主题，并记住上次读到的位置。',
@@ -311,6 +323,13 @@
       keys:'定时 触发器 定时触发器 cron crontab quartz systemd timer 任务计划 launchd cronjob 间隔 表达式 调度 scheduler trigger 速查'
     },
     {
+      name:'M3U8 下载器', file:'M3U8下载器.html', tag:'媒体',
+      desc:'粘贴 m3u8 地址解析点播 / 直播流，选清晰度后并发抓取分片，自动 AES-128 解密并合并保存，可转 MP4。下载是否成功取决于目标站是否放开跨域。',
+      size:'146 KB', date:'2026-12-26', net:'下载需联网', beta:true,
+      icon:'<path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4 20h16"/>',
+      keys:'m3u8 下载 下载器 视频 流 hls 分片 ts mp4 aes 解密 合并 直播 点播 测试 beta 测试阶段 跨域'
+    },
+    {
       name:'IP 地址查询', file:'IP地址查询.html', tag:'开发',
       desc:'检测本机公网 IP 与内网网卡 IP，批量判断任意 IP 的归属（内网 / 保留 / 公网）和 A~E 地址类别，附 IPv4 子网计算器与内网 / 保留网段速查。',
       size:'37 KB', date:'2026-12-26', net:'检测需联网',
@@ -357,6 +376,7 @@
         '<div class="top">' +
           '<span class="ico"><svg viewBox="0 0 24 24">' + t.icon + '</svg></span>' +
           '<span class="name">' + t.name + '</span>' +
+          (t.beta ? '<span class="beta">Beta</span>' : '') +
         '</div>' +
         '<p class="desc">' + t.desc + '</p>' +
         '<div class="foot">' +
